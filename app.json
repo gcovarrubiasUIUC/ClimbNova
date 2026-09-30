@@ -4,7 +4,25 @@
     "slug": "climbnova",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true }
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Select a climbing video to preview on your device.",
+          "cameraPermission": "Record a climbing video on your device.",
+          "microphonePermission": "Record audio with your climbing video."
+        }
+      ]
+    ],
+    "scheme": "climbnova",
+    "web": {
+      "bundler": "metro"
+    }
   }
 }

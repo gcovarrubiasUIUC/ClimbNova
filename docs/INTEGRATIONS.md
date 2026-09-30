@@ -1,0 +1,31 @@
+# Future integration map
+
+This is a frontend prototype. Each service has a typed interface and a clearly marked `REPLACE HERE` comment. No real model, physiological estimator, sensor, database, authentication, or payment integration is currently active.
+
+| Future capability                 | Connection point                          | Expected boundary                                                                                                       |
+| --------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Video-analysis model              | `src/services/videoAnalysis/index.ts`     | `AnalysisInput` → `Promise<Session>`; replace synthetic movement/results generation                                     |
+| Camera heart rate and respiration | `src/services/cameraVitals/index.ts`      | Return `VitalsSample[]`, each with `tSec`, `heartRateBpm`, `respiratoryRateBrpm`, `signalQuality`                       |
+| AI feedback                       | `src/services/recommendations/index.ts`   | Return timestamped `Insight[]`; use validated observations                                                              |
+| Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
+| Grip-force glove                  | `src/services/gripForce/index.ts`         | Placeholder only; retain timestamps and calibrated units                                                                |
+| Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | Placeholder only; device permissions and live transport come later                                                      |
+| Multimodal synchronization        | `src/services/sync/index.ts`              | Placeholder only; future clock offsets and alignment                                                                    |
+| RevenueCat                        | `src/services/subscription/index.ts`      | Replace mock subscribe/restore with store purchases and verified entitlement updates; convert provider methods to async |
+| Supabase auth/database            | `src/services/supabase/index.ts`          | Disabled placeholder; introduce authentication and row-level security before remote persistence                         |
+| Local persistence                 | `src/services/localStorage/index.ts`      | Versioned state load/save; queued writes prevent older saves overwriting new ones                                       |
+| Native media                      | `src/services/media/index.ts`             | Local picker, recording, file copies, export and sharing; no upload                                                     |
+
+Use `usePremium()` for `isPro`, `canAnalyze`, `remaining`, `subscribe`, and `restore`. Wrap a feature with `<PremiumGate title="Session comparison">...</PremiumGate>` to lock its UI. `features.premium = false` enables all UI features for development; these client flags are not real entitlement security.
+
+No secrets are required. Keep future service credentials outside the repository. Public mobile bundles cannot safely hold backend or service-role secrets.
+
+## Data semantics
+
+- `Session.video.durationSec` and all `tSec` values use seconds relative to video start.
+- Every vitals sample has a signal quality: Good, Fair, or Poor.
+- The current result cursor only drives video playback and display markers. It does not perform multimodal synchronization.
+- Heart rate uses bpm; respiratory rate uses breaths/min. These values stay labeled **estimated**.
+- The current summary signal badge conservatively shows the lowest quality found anywhere in the displayed dataset.
+- Demo scores, movements, and insights are synthetic. A future real implementation must define and validate an efficiency target before presenting a genuine score.
+- A local schema migration will be needed if future integrations change the stored format.

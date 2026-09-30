@@ -1,3 +1,3 @@
-# Components
+# UI components
 
-Reusable display elements such as sensor cards and synchronized timeline views belong here.
+Reusable controls live in `Primitives.tsx`; charts, video playback, session cards, movement timelines, and premium gates have dedicated files. `VitalsCharts.tsx` exports `HeartRateChart` and `RespiratoryRateChart`. All visuals use `src/config/theme.ts`.
