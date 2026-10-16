@@ -8,7 +8,6 @@ This is a frontend prototype. Each service has a typed interface and a clearly m
 | Camera heart rate and respiration | `src/services/cameraVitals/index.ts`      | Return `VitalsSample[]`, each with `tSec`, `heartRateBpm`, `respiratoryRateBrpm`, `signalQuality`                       |
 | AI feedback                       | `src/services/recommendations/index.ts`   | Return timestamped `Insight[]`; use validated observations                                                              |
 | Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
-| Grip-force glove                  | `src/services/gripForce/index.ts`         | Placeholder only; retain timestamps and calibrated units                                                                |
 | Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | Placeholder only; device permissions and live transport come later                                                      |
 | Multimodal synchronization        | `src/services/sync/index.ts`              | Placeholder only; future clock offsets and alignment                                                                    |
 | RevenueCat                        | `src/services/subscription/index.ts`      | Replace mock subscribe/restore with store purchases and verified entitlement updates; convert provider methods to async |
@@ -28,4 +27,6 @@ No secrets are required. Keep future service credentials outside the repository.
 - Heart rate uses bpm; respiratory rate uses breaths/min. These values stay labeled **estimated**.
 - The current summary signal badge conservatively shows the lowest quality found anywhere in the displayed dataset.
 - Demo scores, movements, and insights are synthetic. A future real implementation must define and validate an efficiency target before presenting a genuine score.
-- A local schema migration will be needed if future integrations change the stored format.
+- State migrations live in `src/services/localStorage/migrate.ts`; version 2 preserves earlier sessions and adds appearance, Focus mode, and saved drafts.
+- New analysis input is restricted to Bouldering at both the TypeScript and service boundaries.
+- Browser video storage lives in `src/services/media/index.web.ts` (IndexedDB); metadata stays in AsyncStorage.

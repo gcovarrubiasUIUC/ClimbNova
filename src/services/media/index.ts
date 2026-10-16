@@ -46,51 +46,28 @@ export async function selectVideo(record: boolean): Promise<VideoInput | null> {
       ?.match(/^[a-z0-9]+$/i)?.[0] || "mov";
   const uri = `${mediaDir()}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   await FileSystem.copyAsync({ from: asset.uri, to: uri });
-  return { kind: "local", uri, name, durationSec: asset.duration / 1000 };
-}
-export function youtubeVideo(text: string): VideoInput {
-  let url: URL;
-  try {
-    url = new URL(text.trim());
-  } catch {
-    throw new Error("Enter a full YouTube URL beginning with https://.");
-  }
-  const allowed = [
-    "youtube.com",
-    "www.youtube.com",
-    "m.youtube.com",
-    "youtu.be",
-  ];
-  if (url.protocol !== "https:" || !allowed.includes(url.hostname))
-    throw new Error("Please use a valid https:// YouTube video URL.");
-  const id =
-    url.hostname === "youtu.be"
-      ? url.pathname.slice(1)
-      : url.searchParams.get("v") ||
-        url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)?.[1];
-  if (!id || !/^[\w-]{11}$/.test(id))
-    throw new Error("Use a link to an individual YouTube video.");
   return {
-    kind: "youtube",
-    uri: url.toString(),
-    name: "YouTube preview · demo only",
-    durationSec: 90,
+    kind: "local",
+    uri,
+    localFileName: uri.split("/").pop(),
+    name,
+    durationSec: asset.duration / 1000,
   };
 }
 export async function deleteLocalVideos() {
   if (Platform.OS !== "web")
     await FileSystem.deleteAsync(mediaDir(), { idempotent: true });
 }
-export async function shareSession(session: Session) {
-  await Share.share({
-    message: `ClimbNova demo • ${session.routeName} (${session.grade})\n${session.movements.length} simulated moves • ${Math.round(session.durationSec)} seconds\nAll analysis and estimated vitals are synthetic demo data.`,
-  });
-}
 export async function exportSession(session: Session) {
   const data = JSON.stringify(
     {
       ...session,
-      video: { ...session.video, uri: undefined },
+      video: {
+        ...session.video,
+        uri: undefined,
+        localFileName: undefined,
+        webVideoKey: undefined,
+      },
       disclaimer:
         "Synthetic demo analysis, not actual physiological measurements.",
     },
@@ -111,3 +88,14 @@ export async function exportSession(session: Session) {
     });
   else await Share.share({ message: data });
 }
+
+/** Resolve app-owned files against the current document directory after restart. */
+export async function restoreVideo(video: VideoInput): Promise<VideoInput> {
+  if (video.kind !== "local") return video;
+  const name =
+    video.localFileName || video.uri?.match(/climbnova-videos\/([^/?]+)$/)?.[1];
+  if (!name || !/^[a-zA-Z0-9_.-]+$/.test(name)) return video;
+  return { ...video, localFileName: name, uri: `${mediaDir()}${name}` };
+}
+
+export { youtubeVideo, shareSession } from "./common";

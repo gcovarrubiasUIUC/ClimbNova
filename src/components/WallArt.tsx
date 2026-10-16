@@ -1,13 +1,15 @@
+import { useTheme } from "../providers/ThemeProvider";
 import Svg, { Circle, Path, Polyline } from "react-native-svg";
 export function WallArt({ height = 180 }: { height?: number }) {
+  const { colors } = useTheme();
   return (
     <Svg width="100%" height={height} viewBox="0 0 340 180">
-      <Path d="M0 180 L54 86 118 134 206 15 340 180" fill="#192B43" />
-      <Path d="M116 180 L206 15 245 107 340 180" fill="#213957" />
+      <Path d="M0 180 L54 86 118 134 206 15 340 180" fill={colors.artFace} />
+      <Path d="M116 180 L206 15 245 107 340 180" fill={colors.artWall} />
       <Path
         d="M206 15 L189 92 222 76 245 107"
         fill="none"
-        stroke="#395778"
+        stroke={colors.artLine}
         strokeWidth="1"
       />
       {[
@@ -25,21 +27,21 @@ export function WallArt({ height = 180 }: { height?: number }) {
           cx={x}
           cy={y}
           r={i % 2 ? 4 : 6}
-          fill={i < 5 ? "#398BFF" : "#526178"}
+          fill={i < 5 ? colors.blue : colors.muted}
         />
       ))}
       <Polyline
         points="110,152 166,111 211,72 237,39"
         fill="none"
-        stroke="#398BFF"
+        stroke={colors.blue}
         strokeDasharray="4 7"
         opacity=".55"
       />
-      <Circle cx="195" cy="89" r="7" fill="#DFE9F8" />
+      <Circle cx="195" cy="89" r="7" fill={colors.artPerson} />
       <Path
         d="M192 98 L181 124 M192 101 L212 73 M190 104 L168 111 M181 124 L162 144 M181 124 L197 149"
         fill="none"
-        stroke="#DFE9F8"
+        stroke={colors.artPerson}
         strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"

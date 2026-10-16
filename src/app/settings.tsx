@@ -10,8 +10,9 @@ import {
   SegmentedControl,
   ToggleRow,
 } from "../components/Primitives";
-import { ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export default function Settings() {
+  const { ui } = useTheme();
   const { state, updateSettings, deleteData, reloadDemo, resetPro } = useApp();
   return (
     <Screen>
@@ -36,15 +37,17 @@ export default function Settings() {
           value={state.settings.notifications}
           onChange={(notifications) => updateSettings({ notifications })}
         />
-        <Button
-          label="Theme · Midnight"
-          variant="secondary"
-          onPress={() =>
-            Alert.alert(
-              "Midnight theme",
-              "The dark theme is active. More themes are coming later.",
-            )
-          }
+        <Text style={ui.heading}>Appearance</Text>
+        <SegmentedControl
+          options={["Light", "Dark", "System"] as const}
+          value={state.settings.theme}
+          onChange={(theme) => updateSettings({ theme })}
+        />
+        <ToggleRow
+          title="Focus mode"
+          subtitle="Larger text, a simpler home, and one step at a time."
+          value={state.settings.focusMode}
+          onChange={(focusMode) => updateSettings({ focusMode })}
         />
       </Card>
       <Section title="Privacy & data" />
@@ -52,9 +55,10 @@ export default function Settings() {
         <Text style={ui.heading}>Your climbs stay with you</Text>
         <Text style={ui.body}>
           Selected and recorded videos are copied into this app’s storage.
-          Session results, favorites, profile, and demo Pro status are saved on
-          this device. ClimbNova does not upload them. Uninstalling the app or
-          clearing Expo Go’s data may remove them.
+          Session results, favorites, profile, theme, Focus mode, analysis
+          drafts, and demo Pro status are saved on this device. ClimbNova does
+          not upload them. Uninstalling the app or clearing Expo Go’s data may
+          remove them.
         </Text>
         <Text style={ui.small}>
           Estimated vitals and AI feedback are synthetic demo data. YouTube
@@ -140,7 +144,7 @@ export default function Settings() {
         onPress={() =>
           Alert.alert(
             "ClimbNova · frontend prototype",
-            "Built for climbing and bouldering exploration. Expo SDK 57. All analysis, physiological estimates, and premium purchases are simulated.",
+            "Built for bouldering exploration. Expo SDK 57. All analysis, physiological estimates, and premium purchases are simulated.",
           )
         }
       />

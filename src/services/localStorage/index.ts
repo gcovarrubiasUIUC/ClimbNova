@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StoredState } from "../../types";
+import { migrateStoredState } from "./migrate";
+import { restoreVideo } from "../media";
 const KEY = "climbnova.frontend.v1";
 let writes = Promise.resolve();
 export interface LocalStorageService {
@@ -10,16 +12,17 @@ export const localStorageService: LocalStorageService = {
   async load() {
     const raw = await AsyncStorage.getItem(KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (
-      data.version !== 1 ||
-      !Array.isArray(data.sessions) ||
-      !data.profile ||
-      !data.subscription ||
-      !data.settings
-    )
-      throw new Error("Saved data could not be read.");
-    return data as StoredState;
+    const data = migrateStoredState(JSON.parse(raw));
+    const sessions = await Promise.all(
+      data.sessions.map(async (session) => ({
+        ...session,
+        video: await restoreVideo(session.video),
+      })),
+    );
+    const draft = data.draft
+      ? { ...data.draft, video: await restoreVideo(data.draft.video) }
+      : null;
+    return { ...data, sessions, draft };
   },
   save(state) {
     const data = JSON.stringify(state);

@@ -2,8 +2,9 @@ import { ActivityIndicator, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AppProvider, useApp } from "../providers/AppProvider";
-import { colors } from "../config/theme";
+import { ThemeProvider, useTheme } from "../providers/ThemeProvider";
 function AppShell() {
+  const { colors, isDark, focusMode } = useTheme();
   const { ready } = useApp();
   if (!ready)
     return (
@@ -19,12 +20,12 @@ function AppShell() {
     );
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
-          animation: "slide_from_right",
+          animation: focusMode ? "none" : "slide_from_right",
         }}
       >
         <Stack.Screen name="(tabs)" />
@@ -38,7 +39,9 @@ function AppShell() {
 export default function RootLayout() {
   return (
     <AppProvider>
-      <AppShell />
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
     </AppProvider>
   );
 }

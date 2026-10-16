@@ -14,20 +14,23 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 export function Icon({
   name,
-  color = colors.muted,
+  color,
   size = 21,
 }: {
   name: IconName;
   color?: ColorValue;
   size?: number;
 }) {
+  const { colors } = useTheme();
+  color = color ?? colors.muted;
   return <Ionicons name={name} color={color} size={size} />;
 }
 export function Screen({ children }: { children: React.ReactNode }) {
+  const { ui } = useTheme();
   return (
     <SafeAreaView style={ui.page} edges={["top", "left", "right"]}>
       <ScrollView
@@ -46,6 +49,7 @@ export function Card({
   children: React.ReactNode;
   style?: ViewStyle;
 }) {
+  const { ui } = useTheme();
   return <View style={[ui.card, style]}>{children}</View>;
 }
 export function Button({
@@ -65,6 +69,7 @@ export function Button({
   loading?: boolean;
   compact?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -76,7 +81,7 @@ export function Button({
         {
           backgroundColor:
             variant === "primary"
-              ? colors.blue
+              ? colors.primary
               : variant === "secondary"
                 ? colors.raised
                 : "transparent",
@@ -87,19 +92,32 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color="white" />
+        <ActivityIndicator
+          color={variant === "primary" ? colors.onPrimary : colors.text}
+        />
       ) : (
         icon && (
           <Icon
             name={icon}
-            color={variant === "ghost" ? colors.blue : "white"}
+            color={
+              variant === "primary"
+                ? colors.onPrimary
+                : variant === "ghost"
+                  ? colors.blue
+                  : colors.text
+            }
             size={19}
           />
         )
       )}
       <Text
         style={{
-          color: variant === "ghost" ? colors.blue : "white",
+          color:
+            variant === "primary"
+              ? colors.onPrimary
+              : variant === "ghost"
+                ? colors.blue
+                : colors.text,
           fontSize: compact ? 13 : 15,
           fontWeight: "700",
         }}
@@ -121,6 +139,7 @@ export function IconButton({
   label: string;
   active?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -150,6 +169,7 @@ export function Header({
   back?: boolean;
   action?: React.ReactNode;
 }) {
+  const { ui } = useTheme();
   return (
     <View style={{ gap: 16 }}>
       {back && (
@@ -181,6 +201,7 @@ export function Section({
   title: string;
   action?: React.ReactNode;
 }) {
+  const { ui } = useTheme();
   return (
     <View style={ui.between}>
       <Text style={ui.heading}>{title}</Text>
@@ -188,13 +209,9 @@ export function Section({
     </View>
   );
 }
-export function Pill({
-  text,
-  color = colors.blue,
-}: {
-  text: string;
-  color?: string;
-}) {
+export function Pill({ text, color }: { text: string; color?: string }) {
+  const { colors } = useTheme();
+  color = color ?? colors.blue;
   return (
     <View
       style={{
@@ -222,6 +239,7 @@ export function SegmentedControl<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -276,6 +294,7 @@ export function ToggleRow({
   onChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View style={ui.between}>
       <View style={{ flex: 1, gap: 4 }}>
@@ -308,6 +327,7 @@ export function Field({
   placeholder?: string;
   maxLength?: number;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View style={{ gap: 8 }}>
       <Text style={ui.small}>{label}</Text>
@@ -332,6 +352,7 @@ export function EmptyState({
   body: string;
   action?: React.ReactNode;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <Card style={{ alignItems: "center", paddingVertical: 36 }}>
       <Icon name="trail-sign-outline" size={38} color={colors.blue} />
@@ -342,6 +363,7 @@ export function EmptyState({
   );
 }
 export function DemoNotice() {
+  const { colors, ui } = useTheme();
   return (
     <View style={[ui.row, { alignItems: "flex-start" }]}>
       <Icon name="flask-outline" size={16} color={colors.purple} />

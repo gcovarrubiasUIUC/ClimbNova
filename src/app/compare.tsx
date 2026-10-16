@@ -16,7 +16,7 @@ import {
 import { PremiumGate } from "../components/PremiumGate";
 import { SignalQualityBadge } from "../components/SignalQualityBadge";
 import { LineChart } from "../components/LineChart";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock, metrics } from "../utils/metrics";
 function Pick({
   title,
@@ -29,6 +29,7 @@ function Pick({
   onChange: (id: string) => void;
   sessions: Session[];
 }) {
+  const { colors, ui } = useTheme();
   return (
     <Card>
       <Text style={ui.heading}>{title}</Text>
@@ -66,20 +67,21 @@ function Pick({
   );
 }
 function Comparison() {
+  const { colors, ui } = useTheme();
   const { state } = useApp();
+  const boulders = state.sessions.filter((s) => s.climbType === "Bouldering");
   const { first } = useLocalSearchParams<{ first?: string }>();
-  const [aId, setA] = useState(first || state.sessions[0]?.id || "");
-  const selected = state.sessions.find((s) => s.id === aId);
+  const [aId, setA] = useState(first || boulders[0]?.id || "");
+  const selected = boulders.find((s) => s.id === aId);
   const [bId, setB] = useState(
-    state.sessions.find(
-      (s) => s.id !== aId && s.routeName === selected?.routeName,
-    )?.id ||
-      state.sessions.find((s) => s.id !== aId)?.id ||
+    boulders.find((s) => s.id !== aId && s.routeName === selected?.routeName)
+      ?.id ||
+      boulders.find((s) => s.id !== aId)?.id ||
       "",
   );
-  const a = state.sessions.find((s) => s.id === aId),
-    b = state.sessions.find((s) => s.id === bId);
-  if (state.sessions.length < 2)
+  const a = boulders.find((s) => s.id === aId),
+    b = boulders.find((s) => s.id === bId);
+  if (boulders.length < 2)
     return (
       <EmptyState
         title="Two attempts, more perspective"
@@ -92,17 +94,16 @@ function Comparison() {
       <Pick
         title="Attempt A"
         id={aId}
-        sessions={state.sessions}
+        sessions={boulders}
         onChange={(id) => {
           setA(id);
-          if (id === bId)
-            setB(state.sessions.find((s) => s.id !== id)?.id || "");
+          if (id === bId) setB(boulders.find((s) => s.id !== id)?.id || "");
         }}
       />
       <Pick
         title="Attempt B"
         id={bId}
-        sessions={state.sessions.filter((s) => s.id !== aId)}
+        sessions={boulders.filter((s) => s.id !== aId)}
         onChange={setB}
       />
       {a && b && (

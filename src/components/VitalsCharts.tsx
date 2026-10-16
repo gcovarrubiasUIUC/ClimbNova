@@ -3,7 +3,7 @@ import { VitalsSample } from "../types";
 import { Card, Icon } from "./Primitives";
 import { LineChart } from "./LineChart";
 import { SignalQualityBadge } from "./SignalQualityBadge";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { average, quality } from "../utils/metrics";
 interface Props {
   samples: VitalsSample[];
@@ -18,6 +18,7 @@ function VitalsChart({
   onSelect,
   respiratory = false,
 }: Props & { respiratory?: boolean }) {
+  const { colors, ui } = useTheme();
   const values = samples.map((s) =>
     respiratory ? s.respiratoryRateBrpm : s.heartRateBpm,
   );

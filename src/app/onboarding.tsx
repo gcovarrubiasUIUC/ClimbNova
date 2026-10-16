@@ -13,7 +13,7 @@ import {
   SegmentedControl,
 } from "../components/Primitives";
 import { WallArt } from "../components/WallArt";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 const slides: { tag: string; title: string; body: string; icon: IconName }[] = [
   {
     tag: "MEET CLIMBNOVA",
@@ -41,6 +41,7 @@ const slides: { tag: string; title: string; body: string; icon: IconName }[] = [
   },
 ];
 export default function Onboarding() {
+  const { colors, ui } = useTheme();
   const { state, finishOnboarding } = useApp();
   const [step, setStep] = useState(0);
   const [level, setLevel] = useState<ExperienceLevel>(state.profile.experience);

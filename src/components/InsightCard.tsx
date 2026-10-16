@@ -3,7 +3,7 @@ import { Insight, SignalQuality } from "../types";
 import { Button, Card, Icon } from "./Primitives";
 import { PremiumGate } from "./PremiumGate";
 import { SignalQualityBadge } from "./SignalQualityBadge";
-import { ui, colors } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock } from "../utils/metrics";
 export function InsightCard({
   insight,
@@ -14,6 +14,7 @@ export function InsightCard({
   quality: SignalQuality;
   onSelect: (t: number) => void;
 }) {
+  const { ui, colors } = useTheme();
   const content = (
     <Card>
       <View style={ui.row}>

@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { usePremium } from "../hooks/usePremium";
 import { Button, Card, Icon, Pill } from "./Primitives";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export function PremiumGate({
   children,
   title = "Go a little deeper",
@@ -15,10 +15,11 @@ export function PremiumGate({
   description?: string;
   compact?: boolean;
 }) {
+  const { colors, ui } = useTheme();
   const { isPro } = usePremium();
   if (isPro) return <>{children}</>;
   return (
-    <Card style={{ borderColor: "#344067" }}>
+    <Card style={{ borderColor: colors.accentBorder }}>
       <View style={ui.between}>
         <Icon name="lock-closed-outline" color={colors.purple} />
         <Pill text="CLIMBNOVA PRO" color={colors.purple} />

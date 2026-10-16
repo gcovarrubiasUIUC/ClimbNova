@@ -96,7 +96,8 @@ export function initialState(): StoredState {
   ];
   const days = [0, 1, 3, 6, 11, 18];
   return {
-    version: 1,
+    version: 2,
+    draft: null,
     onboardingComplete: false,
     profile: {
       name: "Gaspar",
@@ -105,7 +106,12 @@ export function initialState(): StoredState {
       typicalGrade: "V4",
       weeklyGoal: 3,
     },
-    settings: { units: "Metric", notifications: false },
+    settings: {
+      units: "Metric",
+      notifications: false,
+      theme: "System",
+      focusMode: false,
+    },
     subscription: {
       isPro: false,
       plan: "free",
@@ -117,8 +123,8 @@ export function initialState(): StoredState {
       makeSession(
         {
           routeName: name,
-          grade: i === 3 ? "5.10b" : i === 4 ? "5.11a" : "V4",
-          climbType: i === 3 ? "Top Rope" : i === 4 ? "Lead" : "Bouldering",
+          grade: i === 3 ? "V2" : i === 4 ? "V5" : "V4",
+          climbType: "Bouldering",
           cameraVitals: true,
           video: {
             kind: "demo",

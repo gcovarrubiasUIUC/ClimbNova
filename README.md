@@ -71,6 +71,14 @@ Install future packages with `npx expo install package-name` so Expo resolves SD
 
 AsyncStorage holds session metadata and preferences. Native videos are copied to `climbnova-videos` inside app documents, so saved sessions can reopen them. YouTube links are stored as metadata and never downloaded. The prototype limits selected/recorded videos to five minutes. Exported JSON files are written to temporary cache for the share sheet.
 
-**Settings → Delete all local data** removes local sessions, copied videos, profile, settings, and demo subscription state. Original photo-library videos are not deleted. Reinstalling Expo Go or clearing its data can remove this local prototype's data. In the browser, picked-file URLs are preview-only and are not durable across reloads; the iPhone flow stores actual local copies.
+**Settings → Delete all local data** removes local sessions, copied videos, profile, settings, and demo subscription state. Original photo-library videos are not deleted. Reinstalling Expo Go or clearing its data can remove this local prototype's data. Browser video copies persist in IndexedDB; iPhone video copies persist in app documents. Clearing browser storage also removes browser copies.
 
 Settings also lets you replay onboarding, restore sample sessions, or reset demo Pro to Free. Restoring sample sessions replaces the visible history; it does not restore original user videos.
+
+## Appearance, Focus mode, and supported climbs
+
+Settings includes Light, Dark, and System appearance. System follows device appearance changes. Focus mode is available on Home and Settings: larger text, a simpler Home, a three-step Analyze workflow, and separate Overview / Vitals / Moves / Insights panels on Results. Camera setup has an illustrated guide and icon checklist. These preferences, draft video details, sessions, favorites, profile, and demo subscription are stored locally. No cloud persistence is enabled.
+
+New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals remain simulated, and smartwatch support is a placeholder.
+
+The version-2 migration retains the existing local storage key and prior session records. `src/services/localStorage/migrate.ts` supplies preference defaults and migrates the profile to bouldering. Native media restoration rebases saved file names against the current documents directory.

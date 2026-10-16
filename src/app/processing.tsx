@@ -12,8 +12,9 @@ import {
 } from "../components/Primitives";
 import { ProgressStepper } from "../components/ProgressStepper";
 import { WallArt } from "../components/WallArt";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export default function Processing() {
+  const { colors, ui } = useTheme();
   const app = useApp();
   const [initial] = useState(app.draft);
   const [analyze] = useState(() => app.analyze);

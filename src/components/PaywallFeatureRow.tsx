@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { Icon } from "./Primitives";
 export function PaywallFeatureRow({
   label,
@@ -8,6 +8,7 @@ export function PaywallFeatureRow({
   label: string;
   free: string;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View
       style={[

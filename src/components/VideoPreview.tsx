@@ -5,7 +5,7 @@ import Slider from "@react-native-community/slider";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEvent, useEventListener } from "expo";
 import { VideoInput } from "../types";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock } from "../utils/metrics";
 import { IconButton, Pill } from "./Primitives";
 import { WallArt } from "./WallArt";
@@ -15,6 +15,7 @@ interface Props {
   onSeek: (value: number) => void;
 }
 function LocalPlayer({ video, cursor, onSeek }: Props) {
+  const { colors, ui } = useTheme();
   const player = useVideoPlayer(video.uri || null, (p) => {
     p.timeUpdateEventInterval = 0.25;
   });
@@ -57,6 +58,7 @@ function LocalPlayer({ video, cursor, onSeek }: Props) {
   );
 }
 export function VideoPreview(props: Props) {
+  const { colors, ui } = useTheme();
   const { video, cursor, onSeek } = props;
   const [playing, setPlaying] = useState(false);
   useFocusEffect(useCallback(() => () => setPlaying(false), []));
@@ -84,7 +86,7 @@ export function VideoPreview(props: Props) {
       {video.kind === "local" ? (
         <LocalPlayer {...props} />
       ) : (
-        <View style={{ backgroundColor: "#101D2E" }}>
+        <View style={{ backgroundColor: colors.hero }}>
           <WallArt height={190} />
           <View style={{ position: "absolute", top: 12, left: 12 }}>
             <Pill

@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { Icon } from "./Primitives";
 export const processingSteps = [
   "Detecting climber",
@@ -14,6 +14,7 @@ export function ProgressStepper({
   step: number;
   cameraVitals?: boolean;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View style={{ gap: 22 }}>
       {processingSteps.map((label, i) => (

@@ -3,7 +3,6 @@ export const features = {
   premium: true,
   cameraVitals: true,
   showFutureSensors: true,
-  gripForce: false,
   heartRateWearable: false,
   poseEstimation: false,
   multimodalSync: false,

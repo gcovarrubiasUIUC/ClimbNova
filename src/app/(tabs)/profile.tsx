@@ -2,7 +2,7 @@ import { Alert, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
 import { usePremium } from "../../hooks/usePremium";
-import { gripForceService } from "../../services/gripForce";
+import { ClimbAvailability } from "../../components/FocusControls";
 import { heartRateWearableService } from "../../services/heartRateWearable";
 import {
   Screen,
@@ -15,8 +15,9 @@ import {
   Icon,
   Pill,
 } from "../../components/Primitives";
-import { colors, ui } from "../../config/theme";
+import { useTheme } from "../../providers/ThemeProvider";
 export default function Profile() {
+  const { colors, ui } = useTheme();
   const { state, updateProfile } = useApp();
   const { isPro, remaining } = usePremium();
   const profile = state.profile;
@@ -61,12 +62,7 @@ export default function Profile() {
         onChange={(name) => updateProfile({ name })}
         maxLength={40}
       />
-      <Text style={ui.small}>Preferred climbing type</Text>
-      <SegmentedControl
-        options={["Bouldering", "Top Rope", "Lead"] as const}
-        value={profile.preferredType}
-        onChange={(preferredType) => updateProfile({ preferredType })}
-      />
+      <ClimbAvailability />
       <Text style={ui.small}>Experience level</Text>
       <SegmentedControl
         options={["New climber", "Intermediate", "Advanced"] as const}
@@ -95,33 +91,32 @@ export default function Profile() {
           models are connected.
         </Text>
       </Card>
-      {[
-        { name: "Smartwatch", service: heartRateWearableService },
-        { name: "Grip sensor", service: gripForceService },
-      ].map((device) => (
-        <Card key={device.name}>
-          <View style={ui.between}>
-            <View style={{ gap: 4 }}>
-              <Text style={ui.heading}>{device.name}</Text>
-              <Text style={ui.small}>
-                Not connected · {device.service.getStatus().message}
-              </Text>
+      {[{ name: "Smartwatch", service: heartRateWearableService }].map(
+        (device) => (
+          <Card key={device.name}>
+            <View style={ui.between}>
+              <View style={{ gap: 4 }}>
+                <Text style={ui.heading}>{device.name}</Text>
+                <Text style={ui.small}>
+                  Not connected · {device.service.getStatus().message}
+                </Text>
+              </View>
+              <Button
+                compact
+                label="Connect"
+                variant="secondary"
+                onPress={() =>
+                  Alert.alert(
+                    "Coming soon",
+                    `${device.name} integration is a future feature. No connection is attempted.`,
+                  )
+                }
+              />
             </View>
-            <Button
-              compact
-              label="Connect"
-              variant="secondary"
-              onPress={() =>
-                Alert.alert(
-                  "Coming soon",
-                  `${device.name} integration is a future feature. No connection is attempted.`,
-                )
-              }
-            />
-          </View>
-        </Card>
-      ))}
-      <Card style={{ borderColor: "#344067" }}>
+          </Card>
+        ),
+      )}
+      <Card style={{ borderColor: colors.accentBorder }}>
         <View style={ui.between}>
           <Text style={ui.heading}>
             {isPro ? "ClimbNova Pro" : "ClimbNova Free"}

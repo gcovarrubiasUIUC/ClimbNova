@@ -17,12 +17,16 @@ import { MetricCard } from "../../components/MetricCard";
 import { SessionCard } from "../../components/SessionCard";
 import { PremiumGate } from "../../components/PremiumGate";
 import { WallArt } from "../../components/WallArt";
-import { colors, ui } from "../../config/theme";
+import { useTheme } from "../../providers/ThemeProvider";
 import { average, quality, streak, weeklySessions } from "../../utils/metrics";
+import { FocusToggle } from "../../components/FocusControls";
 export default function Home() {
+  const { colors, ui, focusMode } = useTheme();
   const { state, toggleFavorite, storageError } = useApp();
   const { isPro, remaining } = usePremium();
-  const week = weeklySessions(state.sessions);
+  const week = weeklySessions(
+    state.sessions.filter((s) => s.climbType === "Bouldering"),
+  );
   const samples = week.flatMap((s) => s.vitals);
   return (
     <Screen>
@@ -62,8 +66,8 @@ export default function Home() {
         style={{
           padding: 0,
           overflow: "hidden",
-          backgroundColor: "#111F32",
-          borderColor: "#243F61",
+          backgroundColor: colors.hero,
+          borderColor: colors.accentBorder,
         }}
       >
         <View style={{ padding: 20, paddingBottom: 0, gap: 10 }}>
@@ -84,11 +88,13 @@ export default function Home() {
           />
         </View>
       </Card>
+      <FocusToggle />
       <View style={ui.between}>
         <View style={ui.row}>
           <Icon name="flame-outline" color={colors.amber} />
           <Text style={{ color: colors.text, fontWeight: "600" }}>
-            {streak(state.sessions)} day streak
+            {streak(state.sessions.filter((s) => s.climbType === "Bouldering"))}{" "}
+            day streak
           </Text>
         </View>
         <Text style={ui.small}>
@@ -111,37 +117,49 @@ export default function Home() {
           unit="min"
           icon="time-outline"
         />
-        <MetricCard
-          label="Avg estimated heart rate"
-          value={
-            samples.length ? average(samples.map((s) => s.heartRateBpm)) : "—"
-          }
-          unit="bpm"
-          quality={samples.length ? quality(samples) : undefined}
-        />
-        <MetricCard
-          label="Avg estimated respiratory rate"
-          value={
-            samples.length
-              ? average(samples.map((s) => s.respiratoryRateBrpm))
-              : "—"
-          }
-          unit="br/min"
-          quality={samples.length ? quality(samples) : undefined}
-        />
+        {!focusMode && (
+          <>
+            <MetricCard
+              label="Avg estimated heart rate"
+              value={
+                samples.length
+                  ? average(samples.map((s) => s.heartRateBpm))
+                  : "—"
+              }
+              unit="bpm"
+              quality={samples.length ? quality(samples) : undefined}
+            />
+            <MetricCard
+              label="Avg estimated respiratory rate"
+              value={
+                samples.length
+                  ? average(samples.map((s) => s.respiratoryRateBrpm))
+                  : "—"
+              }
+              unit="br/min"
+              quality={samples.length ? quality(samples) : undefined}
+            />
+          </>
+        )}
       </View>
-      <Card>
-        <View style={ui.between}>
-          <View style={{ gap: 6 }}>
-            <Text style={ui.body}>Demo efficiency score</Text>
-            <Text style={ui.small}>Placeholder · not a validated measure</Text>
+      {!focusMode && (
+        <Card>
+          <View style={ui.between}>
+            <View style={{ gap: 6 }}>
+              <Text style={ui.body}>Demo efficiency score</Text>
+              <Text style={ui.small}>
+                Placeholder · not a validated measure
+              </Text>
+            </View>
+            <Text
+              style={{ fontSize: 30, color: colors.blue, fontWeight: "700" }}
+            >
+              {week.length ? average(week.map((s) => s.efficiencyScore)) : "—"}
+              <Text style={ui.small}> /100</Text>
+            </Text>
           </View>
-          <Text style={{ fontSize: 30, color: colors.blue, fontWeight: "700" }}>
-            {week.length ? average(week.map((s) => s.efficiencyScore)) : "—"}
-            <Text style={ui.small}> /100</Text>
-          </Text>
-        </View>
-      </Card>
+        </Card>
+      )}
       <Section
         title="Recent session"
         action={
@@ -164,19 +182,21 @@ export default function Home() {
           body="Select a video to try a demo analysis."
         />
       )}
-      <PremiumGate
-        title="Same route. New perspective."
-        description="Compare two attempts and discover what changed."
-      >
-        <Card>
-          <Text style={ui.heading}>Compare your attempts</Text>
-          <Button
-            label="Open comparison"
-            variant="secondary"
-            onPress={() => router.push("/compare")}
-          />
-        </Card>
-      </PremiumGate>
+      {!focusMode && (
+        <PremiumGate
+          title="Same route. New perspective."
+          description="Compare two attempts and discover what changed."
+        >
+          <Card>
+            <Text style={ui.heading}>Compare your attempts</Text>
+            <Button
+              label="Open comparison"
+              variant="secondary"
+              onPress={() => router.push("/compare")}
+            />
+          </Card>
+        </PremiumGate>
+      )}
       <DemoNotice />
     </Screen>
   );

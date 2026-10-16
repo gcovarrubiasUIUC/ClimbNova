@@ -16,13 +16,15 @@ import {
 import { LineChart } from "../../components/LineChart";
 import { SignalQualityBadge } from "../../components/SignalQualityBadge";
 import { PremiumGate } from "../../components/PremiumGate";
-import { colors, ui } from "../../config/theme";
+import { useTheme } from "../../providers/ThemeProvider";
 import { average, metrics, quality, weeklySessions } from "../../utils/metrics";
 export default function Progress() {
+  const { colors, ui } = useTheme();
   const { state, updateProfile } = useApp();
+  const boulders = state.sessions.filter((s) => s.climbType === "Bouldering");
   const [now] = useState(Date.now);
   const [period, setPeriod] = useState<"Weekly" | "Monthly">("Weekly");
-  const sessions = weeklySessions(state.sessions, period === "Weekly" ? 7 : 30)
+  const sessions = weeklySessions(boulders, period === "Weekly" ? 7 : 30)
     .slice()
     .reverse();
   const vitals = sessions.flatMap((s) => s.vitals);
@@ -45,7 +47,7 @@ export default function Progress() {
     .filter((s) => s.climbType === "Bouldering" && /^V\d+$/.test(s.grade))
     .map((s) => Number(s.grade.slice(1)));
   const hardest = vgrades.length ? `V${Math.max(...vgrades)}` : "—";
-  const week = weeklySessions(state.sessions);
+  const week = weeklySessions(boulders);
   return (
     <Screen>
       <Header
@@ -128,8 +130,8 @@ export default function Progress() {
         <Card style={{ flex: 1 }}>
           <Icon name="trophy-outline" color={colors.amber} />
           <Text style={ui.heading}>
-            {state.sessions.length
-              ? Math.max(...state.sessions.map((s) => s.efficiencyScore))
+            {boulders.length
+              ? Math.max(...boulders.map((s) => s.efficiencyScore))
               : "—"}{" "}
             /100
           </Text>
@@ -138,8 +140,8 @@ export default function Progress() {
         <Card style={{ flex: 1 }}>
           <Icon name="footsteps-outline" color={colors.blue} />
           <Text style={ui.heading}>
-            {state.sessions.length
-              ? Math.max(...state.sessions.map((s) => s.movements.length))
+            {boulders.length
+              ? Math.max(...boulders.map((s) => s.movements.length))
               : 0}{" "}
             moves
           </Text>
@@ -178,7 +180,7 @@ export default function Progress() {
           {
             name: "First ascent",
             icon: "flag-outline" as const,
-            earned: state.sessions.length > 0,
+            earned: boulders.length > 0,
           },
           {
             name: "Consistent",
@@ -188,7 +190,7 @@ export default function Progress() {
           {
             name: "Ten climbs",
             icon: "medal-outline" as const,
-            earned: state.sessions.length >= 10,
+            earned: boulders.length >= 10,
           },
         ].map((b) => (
           <Card

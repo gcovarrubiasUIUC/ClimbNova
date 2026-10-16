@@ -13,6 +13,16 @@
 
 The browser checks exercised the frontend and local metadata persistence. They do not substitute for an actual iPhone camera, native player, or native permission test.
 
+## Appearance and bouldering update checks
+
+- Light / Dark / System change rendered colors; System responds live to device color-scheme changes.
+- Focus mode persists after reload and reduces Home metrics, guides Analyze through Video / Set up / Review, and displays one Results section at a time.
+- Draft video and route details persist after reload; completed analyses clear the draft.
+- Version-1 local state migrates to version 2 without losing sessions. Historical rope sessions retain their original type and appear under Earlier sessions.
+- New sample and user-created sessions are bouldering. Camera and smartwatch are the only sensor controls.
+- Browser video bytes survive reload in IndexedDB; the app restores a fresh playback object URL.
+- Standard and Focus browser workflows passed at 390 × 844 with no JavaScript runtime errors. Light Home and setup visuals were inspected.
+
 ## Check on your iPhone
 
 1. Run `npm install`, then `npx expo start --clear`. Open it in SDK 57 Expo Go.
@@ -22,7 +32,8 @@ The browser checks exercised the frontend and local metadata persistence. They d
 5. Deny camera or library access once; verify the app explains how to enable it in Settings.
 6. Favorite a session, edit your name, enable demo Pro, and restart. Verify the local state and selected native video reopen.
 7. Open Share and Pro Export. Confirm the native share sheet appears; cancel without sending to test safely.
-8. In Settings, delete local data. Confirm sessions and demo Pro reset and original photo-library videos remain.
+8. Switch Light / Dark / System, change iPhone appearance, and reopen to confirm the saved preference. Enable Focus mode and try all three Analyze steps and four Results sections.
+9. In Settings, delete local data. Confirm sessions and demo Pro reset and original photo-library videos remain.
 
 ## Known prototype limits
 
@@ -30,6 +41,6 @@ The browser checks exercised the frontend and local metadata persistence. They d
 - YouTube input is a mock 90-second timeline and never fetches the source video.
 - The Pro toggle and usage counter are local demonstration state, not verified purchase entitlements.
 - Recording/selection is capped at five minutes to keep prototype storage manageable.
-- The browser preview does not persist selected video blobs across reloads. Native iPhone copies are stored in app documents.
+- Browser videos are saved in IndexedDB; native iPhone copies are stored in app documents. Clearing browser/app storage removes those copies.
 - No cloud backup. Removing Expo Go or its app data can remove this prototype's local data.
 - Very long histories currently use a scroll view; a later production version should use list virtualization and storage migrations.

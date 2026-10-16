@@ -13,8 +13,9 @@ import {
   SegmentedControl,
 } from "../components/Primitives";
 import { PaywallFeatureRow } from "../components/PaywallFeatureRow";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export default function Paywall() {
+  const { colors, ui } = useTheme();
   const { isPro, subscribe, restore } = usePremium();
   const [plan, setPlan] = useState<"Monthly" | "Annual">("Annual");
   return (
@@ -71,7 +72,7 @@ export default function Paywall() {
         value={plan}
         onChange={setPlan}
       />
-      <Card style={{ borderColor: colors.blue, backgroundColor: "#111F32" }}>
+      <Card style={{ borderColor: colors.blue, backgroundColor: colors.hero }}>
         <View style={ui.between}>
           <Text style={ui.heading}>{plan} Pro</Text>
           {plan === "Annual" && <Pill text={`SAVE ${demoPricing.savings}%`} />}

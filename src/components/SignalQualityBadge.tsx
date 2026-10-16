@@ -1,7 +1,8 @@
 import { Text, View } from "react-native";
 import { SignalQuality } from "../types";
-import { colors } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 export function SignalQualityBadge({ quality }: { quality: SignalQuality }) {
+  const { colors } = useTheme();
   const color =
     quality === "Good"
       ? colors.green

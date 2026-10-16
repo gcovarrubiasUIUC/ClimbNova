@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { SignalQuality } from "../types";
 import { SignalQualityBadge } from "./SignalQualityBadge";
 import { Icon, IconName } from "./Primitives";
@@ -18,6 +18,7 @@ export function MetricCard({
   icon?: IconName;
   note?: string;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View
       style={[

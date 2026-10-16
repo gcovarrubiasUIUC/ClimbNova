@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { useState } from "react";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
-import { colors } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock } from "../utils/metrics";
 export interface ChartPoint {
   tSec: number;
@@ -9,7 +9,7 @@ export interface ChartPoint {
 }
 export function LineChart({
   data,
-  color = colors.blue,
+  color,
   duration,
   marker,
   onSelect,
@@ -24,6 +24,8 @@ export function LineChart({
   labels?: string[];
   yDomain?: [number, number];
 }) {
+  const { colors } = useTheme();
+  color = color ?? colors.blue;
   const [width, setWidth] = useState(330);
   const W = Math.max(width, 150),
     H = 138,

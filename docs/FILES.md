@@ -45,7 +45,6 @@ All implementations are complete source files in this repository.
 - `src/providers/AppProvider.tsx`
 - `src/services/README.md`
 - `src/services/cameraVitals/index.ts`
-- `src/services/gripForce/index.ts`
 - `src/services/heartRateWearable/index.ts`
 - `src/services/localStorage/index.ts`
 - `src/services/media/index.ts`
@@ -61,3 +60,12 @@ All implementations are complete source files in this repository.
 - `tsconfig.json`
 
 The original root `App.tsx`, `index.ts`, and draft `src/types/session.ts` are replaced by Expo Router and `src/types/index.ts`. The old `src/screens` placeholder is replaced by `src/app`.
+
+Appearance and accessibility additions:
+
+- `src/providers/ThemeProvider.tsx`
+- `src/components/FocusControls.tsx`
+- `src/components/CameraSetupVisual.tsx`
+- `src/services/localStorage/migrate.ts`
+- `src/services/media/common.ts`
+- `src/services/media/index.web.ts`

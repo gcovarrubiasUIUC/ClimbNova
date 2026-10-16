@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Session } from "../types";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock, metrics } from "../utils/metrics";
 import { Icon, IconButton, Pill } from "./Primitives";
 import { SignalQualityBadge } from "./SignalQualityBadge";
@@ -12,6 +12,7 @@ export function SessionCard({
   session: Session;
   onFavorite: () => void;
 }) {
+  const { colors, ui } = useTheme();
   const m = metrics(session);
   return (
     <View style={ui.card}>
@@ -52,6 +53,7 @@ export function SessionCard({
                 day: "numeric",
               })}{" "}
               · {session.climbType}
+              {session.climbType !== "Bouldering" ? " · Earlier session" : ""}
             </Text>
           </View>
         </Pressable>

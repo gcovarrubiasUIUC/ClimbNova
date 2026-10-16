@@ -25,17 +25,22 @@ export interface Insight {
 export interface VideoInput {
   kind: "local" | "youtube" | "demo";
   uri?: string;
+  /** Native document filename; allows rebasing after an iOS container move. */
+  localFileName?: string;
+  webVideoKey?: string;
   name: string;
   durationSec: number;
 }
 export interface AnalysisInput {
   routeName: string;
   grade: string;
-  climbType: ClimbType;
+  climbType: "Bouldering";
   cameraVitals: boolean;
   video: VideoInput;
 }
-export interface Session extends AnalysisInput {
+export interface Session extends Omit<AnalysisInput, "climbType"> {
+  /** Legacy rope sessions remain readable; new analyses are bouldering only. */
+  climbType: ClimbType;
   id: string;
   date: string;
   durationSec: number;
@@ -48,7 +53,7 @@ export interface Session extends AnalysisInput {
 }
 export interface UserProfile {
   name: string;
-  preferredType: ClimbType;
+  preferredType: "Bouldering";
   experience: ExperienceLevel;
   typicalGrade: string;
   weeklyGoal: number;
@@ -60,12 +65,16 @@ export interface Subscription {
   analysesUsed: number;
   provider: "mock";
 }
+export type ThemePreference = "Light" | "Dark" | "System";
 export interface AppSettings {
+  theme: ThemePreference;
+  focusMode: boolean;
   units: "Metric" | "Imperial";
   notifications: boolean;
 }
 export interface StoredState {
-  version: 1;
+  version: 2;
+  draft: AnalysisInput | null;
   onboardingComplete: boolean;
   profile: UserProfile;
   sessions: Session[];

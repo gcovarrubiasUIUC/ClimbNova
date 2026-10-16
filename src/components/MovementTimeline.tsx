@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { Movement } from "../types";
-import { colors, ui } from "../config/theme";
+import { useTheme } from "../providers/ThemeProvider";
 import { clock } from "../utils/metrics";
 import { Icon } from "./Primitives";
 export function MovementTimeline({
@@ -12,6 +12,7 @@ export function MovementTimeline({
   marker: number;
   onSelect: (t: number) => void;
 }) {
+  const { colors, ui } = useTheme();
   return (
     <View style={{ gap: 8 }}>
       {movements.map((move, i) => {

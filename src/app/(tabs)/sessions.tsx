@@ -12,18 +12,22 @@ import {
   SegmentedControl,
   ToggleRow,
 } from "../../components/Primitives";
-import { ClimbType } from "../../types";
+
 export default function Sessions() {
   const { state, toggleFavorite } = useApp();
   const [search, setSearch] = useState("");
-  const [type, setType] = useState<ClimbType | "All">("All");
+  const [type, setType] = useState<"Bouldering" | "Earlier sessions">(
+    "Bouldering",
+  );
   const [grade, setGrade] = useState("");
   const [favorites, setFavorites] = useState(false);
   const filtered = useMemo(
     () =>
       state.sessions.filter(
         (s) =>
-          (type === "All" || s.climbType === type) &&
+          (type === "Bouldering"
+            ? s.climbType === "Bouldering"
+            : s.climbType !== "Bouldering") &&
           s.routeName.toLowerCase().includes(search.toLowerCase()) &&
           s.grade.toLowerCase().includes(grade.toLowerCase()) &&
           (!favorites || s.favorite),
@@ -43,7 +47,11 @@ export default function Sessions() {
         placeholder="Search route or problem…"
       />
       <SegmentedControl
-        options={["All", "Bouldering", "Top Rope", "Lead"] as const}
+        options={
+          state.sessions.some((s) => s.climbType !== "Bouldering")
+            ? (["Bouldering", "Earlier sessions"] as const)
+            : (["Bouldering"] as const)
+        }
         value={type}
         onChange={setType}
       />
@@ -52,7 +60,7 @@ export default function Sessions() {
           label="Filter by grade"
           value={grade}
           onChange={setGrade}
-          placeholder="All grades · enter V4 or 5.10"
+          placeholder="All grades · enter V4"
           maxLength={12}
         />
         <ToggleRow
@@ -85,7 +93,7 @@ export default function Sessions() {
               onPress={() => {
                 if (state.sessions.length) {
                   setSearch("");
-                  setType("All");
+                  setType("Bouldering");
                   setGrade("");
                   setFavorites(false);
                 } else router.push("/(tabs)/analyze");

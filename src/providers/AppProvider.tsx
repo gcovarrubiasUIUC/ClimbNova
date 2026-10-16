@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -48,7 +49,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state]);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
-  const [draft, setDraft] = useState<AnalysisInput | null>(null);
+  const draft = state.draft;
+  const setDraft = useCallback(
+    (input: AnalysisInput | null) => setState((s) => ({ ...s, draft: input })),
+    [],
+  );
   const running = useRef(false);
   useEffect(() => {
     let active = true;

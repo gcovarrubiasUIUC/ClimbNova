@@ -2,8 +2,9 @@ import { ActivityIndicator, View } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
 import { Icon, IconName } from "../../components/Primitives";
-import { colors } from "../../config/theme";
+import { useTheme } from "../../providers/ThemeProvider";
 export default function TabLayout() {
+  const { colors } = useTheme();
   const { ready, state } = useApp();
   if (!ready)
     return (
