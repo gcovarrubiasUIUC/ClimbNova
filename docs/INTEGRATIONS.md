@@ -1,6 +1,6 @@
 # Future integration map
 
-This is a frontend prototype. Each service has a typed interface and a clearly marked `REPLACE HERE` comment. No real model, physiological estimator, sensor, database, authentication, or payment integration is currently active.
+The Expo screens use demo data. The [local heart-rate API](../backend/README.md) accepts exported Apple Watch readings and stores measured sessions in SQLite. The typed client is available for native and web callers.
 
 | Future capability                 | Connection point                          | Expected boundary                                                                                                       |
 | --------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -8,7 +8,7 @@ This is a frontend prototype. Each service has a typed interface and a clearly m
 | Camera heart rate and respiration | `src/services/cameraVitals/index.ts`      | Return `VitalsSample[]`, each with `tSec`, `heartRateBpm`, `respiratoryRateBrpm`, `signalQuality`                       |
 | AI feedback                       | `src/services/recommendations/index.ts`   | Return timestamped `Insight[]`; use validated observations                                                              |
 | Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
-| Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | Placeholder only; device permissions and live transport come later                                                      |
+| Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | Use `createHeartRateClient` for watch exports; live device capture is a separate integration                                                      |
 | Multimodal synchronization        | `src/services/sync/index.ts`              | Placeholder only; future clock offsets and alignment                                                                    |
 | RevenueCat                        | `src/services/subscription/index.ts`      | Replace mock subscribe/restore with store purchases and verified entitlement updates; convert provider methods to async |
 | Supabase auth/database            | `src/services/supabase/index.ts`          | Disabled placeholder; introduce authentication and row-level security before remote persistence                         |
@@ -17,7 +17,7 @@ This is a frontend prototype. Each service has a typed interface and a clearly m
 
 Use `usePremium()` for `isPro`, `canAnalyze`, `remaining`, `subscribe`, and `restore`. Wrap a feature with `<PremiumGate title="Session comparison">...</PremiumGate>` to lock its UI. `features.premium = false` enables all UI features for development; these client flags are not real entitlement security.
 
-No secrets are required. Keep future service credentials outside the repository. Public mobile bundles cannot safely hold backend or service-role secrets.
+The Expo demo runs without credentials. Supply the local API bearer token at runtime when using the heart-rate client. Public mobile bundles cannot safely hold backend or service-role secrets.
 
 ## Data semantics
 

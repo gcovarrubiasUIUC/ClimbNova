@@ -49,3 +49,9 @@ data/raw/
 # generated native folders
 /ios
 /android
+
+# Local Python API and private watch exports
+__pycache__/
+.venv/
+health-report-*.json
+*.sqlite3*

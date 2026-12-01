@@ -1,6 +1,6 @@
 # ClimbNova
 
-A frontend-only climbing and bouldering app built with React Native, Expo SDK 57, Expo Router, and TypeScript. The interface previews **synthetic demo analysis**. It does not run AI, computer vision, rPPG, pose estimation, sensor integrations, cloud authentication, payments, or a database.
+A climbing and bouldering app built with React Native, Expo SDK 57, Expo Router, and TypeScript. The Expo interface previews **synthetic demo analysis**. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
 
 ## Run in VS Code and on iPhone
 
@@ -79,6 +79,6 @@ Settings also lets you replay onboarding, restore sample sessions, or reset demo
 
 Settings includes Light, Dark, and System appearance. System follows device appearance changes. Focus mode is available on Home and Settings: larger text, a simpler Home, a three-step Analyze workflow, and separate Overview / Vitals / Moves / Insights panels on Results. Camera setup has an illustrated guide and icon checklist. These preferences, draft video details, sessions, favorites, profile, and demo subscription are stored locally. No cloud persistence is enabled.
 
-New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals remain simulated, and smartwatch support is a placeholder.
+New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals are simulated. The heart-rate backend accepts watch exports independently of the demo screens. Live watch capture is a future integration.
 
 The version-2 migration retains the existing local storage key and prior session records. `src/services/localStorage/migrate.ts` supplies preference defaults and migrates the profile to bouldering. Native media restoration rebases saved file names against the current documents directory.

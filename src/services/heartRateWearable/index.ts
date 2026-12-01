@@ -13,3 +13,6 @@ export const heartRateWearableService: FutureService = {
   }),
   getSamples: async () => [],
 };
+
+export { createHeartRateClient } from "./api";
+export type { HeartRateReport, HeartRateSession, HeartRateSummary } from "./api";
