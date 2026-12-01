@@ -2,8 +2,6 @@
 export const features = {
   premium: true,
   cameraVitals: true,
-  showFutureSensors: true,
-  heartRateWearable: false,
   poseEstimation: false,
   multimodalSync: false,
 } as const;

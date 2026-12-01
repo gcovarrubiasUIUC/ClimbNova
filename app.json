@@ -6,7 +6,15 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gcovarrubias.climbnova",
+      "entitlements": {
+        "com.apple.developer.healthkit": true
+      },
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "Show live heart rate and your recent ClimbNova workouts.",
+        "NSHealthUpdateUsageDescription": "Start and save climbing workouts with your paired Apple Watch."
+      }
     },
     "plugins": [
       "expo-router",
@@ -18,7 +26,8 @@
           "cameraPermission": "Record a climbing video on your device.",
           "microphonePermission": "Record audio with your climbing video."
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "scheme": "climbnova",
     "web": {

@@ -1,9 +1,8 @@
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
 import { usePremium } from "../../hooks/usePremium";
 import { ClimbAvailability } from "../../components/FocusControls";
-import { heartRateWearableService } from "../../services/heartRateWearable";
 import {
   Screen,
   Header,
@@ -91,31 +90,12 @@ export default function Profile() {
           models are connected.
         </Text>
       </Card>
-      {[{ name: "Smartwatch", service: heartRateWearableService }].map(
-        (device) => (
-          <Card key={device.name}>
-            <View style={ui.between}>
-              <View style={{ gap: 4 }}>
-                <Text style={ui.heading}>{device.name}</Text>
-                <Text style={ui.small}>
-                  Not connected · {device.service.getStatus().message}
-                </Text>
-              </View>
-              <Button
-                compact
-                label="Connect"
-                variant="secondary"
-                onPress={() =>
-                  Alert.alert(
-                    "Coming soon",
-                    `${device.name} integration is a future feature. No connection is attempted.`,
-                  )
-                }
-              />
-            </View>
-          </Card>
-        ),
-      )}
+      <Button
+        label="Apple Watch workouts"
+        icon="watch-outline"
+        variant="secondary"
+        onPress={() => router.push("/watch-workout")}
+      />
       <Card style={{ borderColor: colors.accentBorder }}>
         <View style={ui.between}>
           <Text style={ui.heading}>

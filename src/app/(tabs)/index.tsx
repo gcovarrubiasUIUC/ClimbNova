@@ -88,6 +88,12 @@ export default function Home() {
           />
         </View>
       </Card>
+      <Button
+        label="Apple Watch workout"
+        icon="watch-outline"
+        variant="secondary"
+        onPress={() => router.push("/watch-workout")}
+      />
       <FocusToggle />
       <View style={ui.between}>
         <View style={ui.row}>

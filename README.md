@@ -1,8 +1,12 @@
 # ClimbNova
 
-A climbing and bouldering app built with React Native, Expo SDK 57, Expo Router, and TypeScript. The Expo interface previews **synthetic demo analysis**. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
+A climbing and bouldering app built with React Native, Expo SDK 57, Expo Router, and TypeScript. The native iPhone and Apple Watch apps support **live heart-rate tracking** for indoor climbing. Video analysis uses synthetic demo data. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
 
-## Run in VS Code and on iPhone
+## Start a live Apple Watch workout
+
+Install the signed phone and watch apps, then open **Home → Apple Watch workout → Start workout**. View live BPM on the phone and end the session on either device. See the [device setup guide for Windows and Mac](docs/apple-watch.md).
+
+## Run the video demo in VS Code and on iPhone
 
 1. Install Node.js (LTS), Git, VS Code, and Expo Go on your iPhone with SDK 57 support.
 2. Clone `https://github.com/gcovarrubiasUIUC/ClimbNova.git` if you have not already. Open the **ClimbNova** folder in VS Code.
@@ -79,6 +83,6 @@ Settings also lets you replay onboarding, restore sample sessions, or reset demo
 
 Settings includes Light, Dark, and System appearance. System follows device appearance changes. Focus mode is available on Home and Settings: larger text, a simpler Home, a three-step Analyze workflow, and separate Overview / Vitals / Moves / Insights panels on Results. Camera setup has an illustrated guide and icon checklist. These preferences, draft video details, sessions, favorites, profile, and demo subscription are stored locally. No cloud persistence is enabled.
 
-New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals are simulated. The heart-rate backend accepts watch exports independently of the demo screens. Live watch capture is a future integration.
+New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals are simulated. The heart-rate backend accepts watch exports independently of the demo screens. The native watch workflow saves workouts to Apple Health.
 
 The version-2 migration retains the existing local storage key and prior session records. `src/services/localStorage/migrate.ts` supplies preference defaults and migrates the profile to bouldering. Native media restoration rebases saved file names against the current documents directory.

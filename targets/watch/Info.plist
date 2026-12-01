@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>WKApplication</key><true/>
+  <key>WKBackgroundModes</key><array><string>workout-processing</string></array>
+  <key>NSHealthShareUsageDescription</key><string>Show your measured heart rate during ClimbNova workouts.</string>
+  <key>NSHealthUpdateUsageDescription</key><string>Save the climbing workouts you start with ClimbNova to Apple Health.</string>
+</dict></plist>

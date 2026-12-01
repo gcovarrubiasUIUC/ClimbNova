@@ -2,6 +2,8 @@
 
 Import one climbing workout’s Apple Watch heart-rate export, retrieve the measured and smoothed time series, and export the one-minute features used in SE 498 Assignment 2. The API runs locally with Python 3.11+ and SQLite. The Expo demo screens use their existing sample data. A typed client for measured sessions is available in [the wearable service](../src/services/heartRateWearable/api.ts).
 
+To track a workout directly in the app, use the [live Apple Watch workflow](../docs/apple-watch.md). It runs on the paired devices without a file import or API token.
+
 ## Start on Windows (PowerShell)
 
 Run these commands from the ClimbNova repository root.

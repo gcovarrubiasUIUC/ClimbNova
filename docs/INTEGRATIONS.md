@@ -8,7 +8,7 @@ The Expo screens use demo data. The [local heart-rate API](../backend/README.md)
 | Camera heart rate and respiration | `src/services/cameraVitals/index.ts`      | Return `VitalsSample[]`, each with `tSec`, `heartRateBpm`, `respiratoryRateBrpm`, `signalQuality`                       |
 | AI feedback                       | `src/services/recommendations/index.ts`   | Return timestamped `Insight[]`; use validated observations                                                              |
 | Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
-| Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | Use `createHeartRateClient` for watch exports; live device capture is a separate integration                                                      |
+| Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | HealthKit live workouts and the optional export API client; see [device setup](apple-watch.md)                                                      |
 | Multimodal synchronization        | `src/services/sync/index.ts`              | Placeholder only; future clock offsets and alignment                                                                    |
 | RevenueCat                        | `src/services/subscription/index.ts`      | Replace mock subscribe/restore with store purchases and verified entitlement updates; convert provider methods to async |
 | Supabase auth/database            | `src/services/supabase/index.ts`          | Disabled placeholder; introduce authentication and row-level security before remote persistence                         |

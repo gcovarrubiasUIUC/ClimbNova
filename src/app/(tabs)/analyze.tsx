@@ -15,7 +15,6 @@ import {
   ToggleRow,
   Section,
   Icon,
-  Pill,
   DemoNotice,
 } from "../../components/Primitives";
 import { VideoPreview } from "../../components/VideoPreview";
@@ -213,15 +212,11 @@ export default function Analyze() {
               value={vitals}
               onChange={setVitals}
             />
-            {features.showFutureSensors && (
-              <>
-                <View style={{ height: 1, backgroundColor: colors.line }} />
-                <View style={ui.between}>
-                  <Text style={ui.body}>Smartwatch heart rate</Text>
-                  <Pill text="COMING SOON" color={colors.muted} />
-                </View>
-              </>
-            )}
+            <Button
+              label="Open Apple Watch workout"
+              variant="secondary"
+              onPress={() => router.push("/watch-workout")}
+            />
           </Card>
           <Section title="Camera setup" />
           <CameraSetupVisual />
