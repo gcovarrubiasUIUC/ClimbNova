@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "climbsight"
+version = "0.1.0"
+description = "Rock-climbing movement analysis from video: 3D limb positions, velocities, joint angles, holds and moves."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "mediapipe>=0.10.9",
+    "opencv-python>=4.7",
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "pandas>=1.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+climbsight = "climbsight.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["climbsight*"]
+
+[tool.setuptools.package-data]
+climbsight = ["templates/*.html"]

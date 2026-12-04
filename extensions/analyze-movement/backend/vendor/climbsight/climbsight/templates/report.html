@@ -1,0 +1,1172 @@
+<title>__CLIMBSIGHT_TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root {
+  --page: #f3f4f2;
+  --surface: #fcfcfb;
+  --ink: #16191b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --line: rgba(11, 11, 11, 0.10);
+  --wash: rgba(22, 25, 27, 0.05);
+  --left: #2a78d6;
+  --right: #eb6834;
+  --com: #1baf7a;
+  --good: #0ca30c;
+  --warn: #fab219;
+  --crit: #d03b3b;
+  --good-ink: #006300;
+  --control: #16191b;
+  --control-ink: #fcfcfb;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0f1110;
+    --surface: #1a1a19;
+    --ink: #f4f5f3;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --line: rgba(255, 255, 255, 0.10);
+    --wash: rgba(255, 255, 255, 0.05);
+    --left: #3987e5;
+    --right: #d95926;
+    --com: #199e70;
+    --good-ink: #0ca30c;
+    --control: #f4f5f3;
+    --control-ink: #16191b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0f1110;
+  --surface: #1a1a19;
+  --ink: #f4f5f3;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --line: rgba(255, 255, 255, 0.10);
+  --wash: rgba(255, 255, 255, 0.05);
+  --left: #3987e5;
+  --right: #d95926;
+  --com: #199e70;
+  --good-ink: #0ca30c;
+  --control: #f4f5f3;
+  --control-ink: #16191b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.02; letter-spacing: 0.005em; }
+h2 { font-size: 22px; letter-spacing: 0.01em; }
+h3 { font-size: 17px; letter-spacing: 0.015em; }
+p { margin: 0; }
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.note { color: var(--ink-2); font-size: 13.5px; }
+.muted { color: var(--muted); }
+button, select, input { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible, .plot:focus-visible, tr:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 2px;
+}
+
+/* header */
+.top { display: grid; gap: 10px; }
+.top .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--ink-2); font-size: 14px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); font-weight: 500; font-size: 13px; color: var(--ink); }
+.pill svg { width: 14px; height: 14px; flex: none; }
+.warnings { display: grid; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-2); }
+.warnings li { display: flex; gap: 8px; align-items: baseline; }
+.warnings li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); flex: none; transform: translateY(-2px); }
+
+/* stat tiles */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px 12px; display: grid; gap: 4px; align-content: start; }
+.kpi .label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.kpi .value { font: 600 30px/1.05 var(--font-body); letter-spacing: -0.01em; }
+.kpi .value small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 3px; letter-spacing: 0; }
+.kpi .cap { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+/* sections */
+section { display: grid; gap: 14px; }
+.sec-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
+.sec-head .note { max-width: 70ch; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px 12px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+figure { margin: 0; }
+.chart-card { display: grid; gap: 6px; }
+.chart-card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.chart-card figcaption h3 { flex: 0 0 auto; }
+.chart-card figcaption .note { flex: 1 1 12em; }
+.chart-card figcaption .tv { margin-left: auto; }
+.tv { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 1px 9px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.tv:hover { background: var(--wash); }
+.tv[aria-pressed="true"] { background: var(--control); color: var(--control-ink); border-color: var(--control); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { width: 16px; height: 2px; border-radius: 2px; display: inline-block; }
+.key-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.plot { position: relative; width: 100%; touch-action: pan-y; cursor: crosshair; border-radius: 4px; }
+.plot canvas { position: absolute; inset: 0; }
+.tip { position: absolute; top: 6px; pointer-events: none; z-index: 3; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; line-height: 1.35;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tip .th { color: var(--muted); margin-bottom: 2px; }
+.tip .row { display: flex; align-items: center; gap: 7px; }
+.tip .row b { font-weight: 600; min-width: 3.2em; }
+.tip .row span { color: var(--ink-2); }
+.tableview { max-height: 260px; overflow: auto; border-top: 1px solid var(--line); }
+
+/* replay */
+.replay { display: grid; gap: 12px; }
+.replay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start; }
+.video-pane video { width: 100%; max-height: 72vh; display: block; border-radius: 8px; background: #000; object-fit: contain; }
+.wall-pane { display: grid; gap: 6px; }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.play { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; padding: 7px 14px 7px 11px;
+  background: var(--control); color: var(--control-ink); font-weight: 600; cursor: pointer; }
+.play svg { width: 14px; height: 14px; }
+.scrub { flex: 1 1 240px; accent-color: var(--ink); min-width: 0; }
+.clock { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 14px; min-width: 9.5em; }
+.rate { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 6px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 4px 11px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--control); color: var(--control-ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.controls label { font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
+.controls select { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 8px; color: var(--ink); }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12.5px; padding: 7px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+th.num, td.num { text-align: right; }
+td { padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+tbody tr.clickable { cursor: pointer; }
+tbody tr.clickable:hover { background: var(--wash); }
+tbody tr.current { background: var(--wash); box-shadow: inset 3px 0 0 var(--ink); }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.tag.dyn { background: var(--control); color: var(--control-ink); border-color: var(--control); }
+.dir { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.strip { position: relative; height: 10px; min-width: 140px; background: var(--grid); border-radius: 5px; }
+.strip i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--ink-2); opacity: 0.55; }
+.strip b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; }
+.stack { display: grid; gap: 10px; align-content: start; }
+.bars { display: grid; gap: 7px; margin-top: 4px; }
+.bars .b { display: grid; grid-template-columns: 7.5em 1fr 3.2em; gap: 10px; align-items: center; font-size: 13.5px; }
+.bars .b .track { height: 12px; background: var(--wash); border-radius: 3px; overflow: hidden; }
+.bars .b .fill { height: 100%; background: var(--ink-2); border-radius: 0 4px 4px 0; }
+.bars .b .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px 28px; font-size: 14px; color: var(--ink-2); }
+.defs b { color: var(--ink); font-weight: 600; }
+.files { display: grid; gap: 4px; font-size: 14px; }
+.files code { font-size: 13px; background: var(--wash); padding: 1px 6px; border-radius: 4px; color: var(--ink); }
+footer { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 520px) {
+  .wrap { padding: 20px 16px 48px; gap: 22px; }
+  .kpi .value { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">ClimbSight · movement analysis</div>
+    <h1 id="h-title"></h1>
+    <div class="meta" id="h-meta"></div>
+    <ul class="warnings" id="h-warn"></ul>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+
+  <section class="card replay" aria-label="Replay">
+    <div class="sec-head">
+      <h2>Replay</h2>
+      <p class="note">Everything below follows this timeline. Click any chart to jump to that moment; ← → step through frames.</p>
+    </div>
+    <div class="replay-grid">
+      <div class="video-pane" id="video-pane" hidden>
+        <video id="vid" muted playsinline preload="auto"></video>
+      </div>
+      <div class="wall-pane">
+        <canvas id="wall" aria-label="Skeleton replay in wall coordinates" role="img"></canvas>
+        <div class="legend" id="wall-legend"></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="play" id="play" type="button" aria-label="Play">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+        <span id="play-label">Play</span>
+      </button>
+      <input class="scrub" id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Time">
+      <span class="clock" id="clock">0.00 s</span>
+      <label class="muted" for="rate">Speed</label>
+      <select class="rate" id="rate">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+      </select>
+    </div>
+  </section>
+
+  <section aria-label="Contacts and moves">
+    <div class="sec-head">
+      <h2>Holds and moves</h2>
+      <p class="note">Bars show when each hand or foot was still (on a hold, labelled by hold). Gaps are moves; filled diamonds mark dynamic moves.</p>
+    </div>
+    <div class="card"><div id="gantt"></div></div>
+    <div class="grid2">
+      <div class="card stack">
+        <h3>Points of support</h3>
+        <p class="note">Share of the climb with this many hands and feet still at once.</p>
+        <div class="bars" id="support"></div>
+      </div>
+      <div class="card stack">
+        <h3>Direction of moves</h3>
+        <p class="note">Net direction of each move; petal length = number of moves.</p>
+        <div class="legend" id="rose-legend"></div>
+        <canvas id="rose" role="img" aria-label="Direction of moves for hands and feet"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Limb speed">
+    <div class="sec-head">
+      <h2>Limb velocity</h2>
+      <p class="note">Speed within the wall plane. The strips along the top of each chart mark when that limb was still.</p>
+    </div>
+    <div class="grid2" id="speed-charts"></div>
+  </section>
+
+  <section aria-label="Centre of mass">
+    <div class="sec-head">
+      <h2>Centre of mass</h2>
+      <p class="note">Estimated from a 14-segment body model; height is relative to the start position.</p>
+    </div>
+    <div class="grid2" id="com-charts"></div>
+  </section>
+
+  <section aria-label="XYZ explorer">
+    <div class="sec-head">
+      <h2>XYZ motion</h2>
+      <p class="note">X along the wall (+ right), Y up, Z depth relative to the hips (+ away from the wall).</p>
+    </div>
+    <div class="controls">
+      <label for="xyz-point">Body point
+        <select id="xyz-point"></select>
+      </label>
+      <div class="seg" role="group" aria-label="Quantity">
+        <button type="button" id="xyz-pos" aria-pressed="true">Position</button>
+        <button type="button" id="xyz-vel" aria-pressed="false">Velocity</button>
+      </div>
+    </div>
+    <div class="grid2" id="xyz-charts"></div>
+  </section>
+
+  <section aria-label="Joint angles">
+    <div class="sec-head">
+      <h2>Joint angles</h2>
+      <p class="note">3D angle at each joint; 180° is fully straight. Shoulder: 0° arm by the side, 180° straight overhead.</p>
+    </div>
+    <div class="grid2" id="angle-charts"></div>
+    <div class="card" style="display:grid;gap:8px">
+      <h3>Range of motion</h3>
+      <div class="table-wrap"><table id="rom"></table></div>
+    </div>
+  </section>
+
+  <section aria-label="Wall map">
+    <div class="sec-head">
+      <h2>Route map</h2>
+      <p class="note">Paths on the wall plane with the holds the climber used, as seen from the camera.</p>
+    </div>
+    <div class="card" style="display:grid;gap:8px">
+      <div class="legend" id="map-legend"></div>
+      <canvas id="map" role="img" aria-label="Map of paths and holds on the wall"></canvas>
+    </div>
+  </section>
+
+  <section aria-label="Moves">
+    <div class="sec-head">
+      <h2>Every move</h2>
+      <p class="note">Select a row to replay the move. Direction: 90° is straight up, 0° is to the right.</p>
+    </div>
+    <div class="card table-wrap"><table id="moves"></table></div>
+  </section>
+
+  <section aria-label="How to read this">
+    <div class="sec-head"><h2>Method and accuracy</h2></div>
+    <div class="card defs" id="defs"></div>
+    <div class="card files" id="files" hidden></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="cs-data">__CLIMBSIGHT_DATA__</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("cs-data").textContent);
+const T = D.t, N = T.length, T0 = T[0], T1 = T[N - 1];
+const DT = N > 1 ? (T1 - T0) / (N - 1) : 1;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fin = v => typeof v === "number" && Number.isFinite(v);
+const fmt = (v, nd = 2, unit = "") => fin(v) ? v.toFixed(nd) + unit : "–";
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const idxAt = t => Math.max(0, Math.min(N - 1, Math.round((t - T0) / DT)));
+const SIDE = { left: "--left", right: "--right", center: "--com" };
+const sideOf = name => name.startsWith("left") ? "left" : name.startsWith("right") ? "right" : "center";
+const nice = s => s.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()).replace("Com", "Centre of mass").replace("center", "centre");
+
+function rgba(color, a) {
+  const c = color.trim();
+  if (c.startsWith("#")) {
+    const h = c.length === 4 ? c.slice(1).split("").map(x => x + x).join("") : c.slice(1, 7);
+    const n = parseInt(h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (m) { const p = m[1].split(",").map(s => s.trim()); return `rgba(${p[0]},${p[1]},${p[2]},${a})`; }
+  return c;
+}
+function setup(canvas, w, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return g;
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo;
+  if (!(span > 0)) return [lo];
+  const step0 = span / Math.max(1, n), mag = Math.pow(10, Math.floor(Math.log10(step0))), err = step0 / mag;
+  const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function extent(arrs) {
+  let lo = Infinity, hi = -Infinity;
+  for (const a of arrs) for (const v of a) if (fin(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  return lo <= hi ? [lo, hi] : [0, 1];
+}
+function spansOf(flags) {
+  const out = []; let s = -1;
+  for (let i = 0; i < flags.length; i++) {
+    if (flags[i] && s < 0) s = i;
+    if ((!flags[i] || i === flags.length - 1) && s >= 0) { out.push([T[s], T[flags[i] ? i : i - 1]]); s = -1; }
+  }
+  return out;
+}
+const bodyFont = () => cssv("--font-body") || "system-ui, sans-serif";
+
+/* ---------------- clock ---------------- */
+const S = { t: T0, playing: false, rate: 1 };
+const subs = new Set();
+const vid = D.meta.video ? $("#vid") : null;
+const TS = D.meta.time_scale || 1;          // video seconds per analysed second
+let raf = 0, lastTick = 0;
+function setT(t, fromVideo) {
+  S.t = Math.max(T0, Math.min(T1, t));
+  if (vid && !fromVideo && Math.abs(vid.currentTime - S.t * TS) > 1e-3) vid.currentTime = S.t * TS;
+  subs.forEach(f => f());
+}
+function tick(now) {
+  if (!S.playing) return;
+  if (vid) {
+    setT(vid.currentTime / TS, true);
+    if (vid.ended) stop();
+  } else {
+    const dt = lastTick ? (now - lastTick) / 1000 : 0;
+    lastTick = now;
+    const nt = S.t + dt * S.rate;
+    if (nt >= T1) { setT(T1); stop(); return; }
+    setT(nt);
+  }
+  raf = requestAnimationFrame(tick);
+}
+function play() {
+  if (S.t >= T1 - 1e-6) setT(T0);
+  S.playing = true; lastTick = 0;
+  if (vid) { vid.playbackRate = S.rate; const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+  raf = requestAnimationFrame(tick); playUi();
+}
+function stop() {
+  S.playing = false; cancelAnimationFrame(raf);
+  if (vid) vid.pause();
+  playUi();
+}
+function playUi() {
+  $("#play-icon").setAttribute("d", S.playing ? "M4 2.5h3v11H4zm5 0h3v11H9z" : "M4 2.5v11l9-5.5z");
+  $("#play-label").textContent = S.playing ? "Pause" : "Play";
+  $("#play").setAttribute("aria-label", S.playing ? "Pause" : "Play");
+}
+$("#play").addEventListener("click", () => S.playing ? stop() : play());
+$("#rate").addEventListener("change", e => { S.rate = +e.target.value; if (vid) vid.playbackRate = S.rate; });
+const scrub = $("#scrub");
+scrub.addEventListener("input", () => setT(T0 + (+scrub.value / 1000) * (T1 - T0)));
+subs.add(() => {
+  scrub.value = String(Math.round(((S.t - T0) / ((T1 - T0) || 1)) * 1000));
+  $("#clock").textContent = `${S.t.toFixed(2)} / ${T1.toFixed(2)} s`;
+});
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(tag) || (e.target && e.target.classList && e.target.classList.contains("plot"))) return;
+  if (e.key === " ") { e.preventDefault(); S.playing ? stop() : play(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); stop(); setT(S.t + (e.key === "ArrowRight" ? DT : -DT)); }
+});
+if (vid) {
+  $("#video-pane").hidden = false;
+  vid.src = D.meta.video;
+  vid.addEventListener("seeked", () => { if (!S.playing) setT(vid.currentTime / TS, true); });
+  vid.addEventListener("error", () => { $("#video-pane").hidden = true; });
+}
+
+/* ---------------- time-series chart ---------------- */
+const redrawers = [];
+class TimeChart {
+  constructor(host, cfg) {
+    this.cfg = Object.assign({ height: 170, nd: 2, unit: "" }, cfg);
+    const fig = el("figure", "card chart-card");
+    const cap = el("figcaption");
+    cap.append(el("h3", null, cfg.title), el("p", "note", cfg.note || ""));
+    const tvb = el("button", "tv", "Table"); tvb.type = "button"; tvb.setAttribute("aria-pressed", "false");
+    cap.append(tvb);
+    fig.append(cap);
+    if (cfg.series.length > 1) {
+      const lg = el("div", "legend");
+      for (const s of cfg.series) {
+        const sp = el("span"); const k = el("i", "key-line"); k.style.background = `var(${s.color})`;
+        sp.append(k, document.createTextNode(s.label)); lg.append(sp);
+      }
+      fig.append(lg);
+    }
+    const plot = el("div", "plot"); plot.style.height = this.cfg.height + "px"; plot.tabIndex = 0;
+    plot.setAttribute("role", "img"); plot.setAttribute("aria-label", cfg.title + ". Use arrow keys to move through time.");
+    this.c0 = el("canvas"); this.c1 = el("canvas"); this.tip = el("div", "tip"); this.tip.hidden = true;
+    plot.append(this.c0, this.c1, this.tip);
+    fig.append(plot);
+    const tv = el("div", "tableview"); tv.hidden = true; fig.append(tv);
+    tvb.addEventListener("click", () => {
+      tv.hidden = !tv.hidden; tvb.setAttribute("aria-pressed", String(!tv.hidden));
+      if (!tv.hidden && !tv.firstChild) tv.append(this.table());
+    });
+    host.append(fig);
+    this.plot = plot; this.fig = fig; this.hoverT = null; this.focused = false;
+    plot.addEventListener("pointermove", e => { this.hoverT = this.tAt(e); this.drawOver(); });
+    plot.addEventListener("pointerleave", () => { this.hoverT = null; this.drawOver(); });
+    plot.addEventListener("click", e => { const t = this.tAt(e); if (t != null) { stop(); setT(t); } });
+    plot.addEventListener("focus", () => { this.focused = true; this.drawOver(); });
+    plot.addEventListener("blur", () => { this.focused = false; this.drawOver(); });
+    plot.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault(); stop();
+        setT(S.t + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : Math.max(DT, 0.04)));
+      }
+    });
+    this.sub = () => this.drawOver();
+    subs.add(this.sub);
+    redrawers.push(this);
+    this.draw();
+  }
+  destroy() { subs.delete(this.sub); const i = redrawers.indexOf(this); if (i >= 0) redrawers.splice(i, 1); this.fig.remove(); }
+  table() {
+    const tbl = el("table"), thead = el("thead"), tr = el("tr");
+    tr.append(el("th", "num", "Time (s)"));
+    for (const s of this.cfg.series) tr.append(el("th", "num", s.label + (this.cfg.unit ? ` (${this.cfg.unit.trim()})` : "")));
+    thead.append(tr); tbl.append(thead);
+    const tb = el("tbody"), step = Math.max(1, Math.round(0.1 / DT));
+    for (let i = 0; i < N; i += step) {
+      const r = el("tr"); r.append(el("td", "num", T[i].toFixed(2)));
+      for (const s of this.cfg.series) r.append(el("td", "num", fmt(s.values[i], this.cfg.nd)));
+      tb.append(r);
+    }
+    tbl.append(tb); return tbl;
+  }
+  x(t) { return this.m.l + (t - T0) / ((T1 - T0) || 1) * (this.w - this.m.l - this.m.r); }
+  y(v) { return this.m.t + (1 - (v - this.lo) / ((this.hi - this.lo) || 1)) * (this.h - this.m.t - this.m.b); }
+  tAt(e) {
+    const r = this.plot.getBoundingClientRect(), px = e.clientX - r.left;
+    if (px < this.m.l - 4 || px > this.w - this.m.r + 4) return null;
+    return Math.max(T0, Math.min(T1, T0 + (px - this.m.l) / (this.w - this.m.l - this.m.r) * (T1 - T0)));
+  }
+  draw() {
+    const w = this.plot.clientWidth, h = this.cfg.height;
+    if (!w) return;
+    this.w = w; this.h = h; this.m = { l: 46, r: 12, t: (this.cfg.bands || []).length ? 16 : 10, b: 24 };
+    let lo, hi;
+    if (this.cfg.yFixed) [lo, hi] = this.cfg.yFixed;
+    else {
+      [lo, hi] = extent(this.cfg.series.map(s => s.values));
+      if (this.cfg.zero) lo = Math.min(0, lo);
+      const pad = (hi - lo) * 0.08 || 0.1;
+      if (!(this.cfg.zero && lo === 0)) lo -= pad;
+      hi += pad;
+    }
+    this.lo = lo; this.hi = hi;
+    this.g0 = setup(this.c0, w, h); this.g1 = setup(this.c1, w, h);
+    const g = this.g0, grid = cssv("--grid"), axis = cssv("--axis"), muted = cssv("--muted");
+    g.clearRect(0, 0, w, h);
+    g.font = `12px ${bodyFont()}`;
+    // still periods: one thin rug per series along the top edge
+    (this.cfg.bands || []).forEach((b, k) => {
+      g.fillStyle = cssv(b.color);
+      for (const [a, z] of b.spans) g.fillRect(this.x(a), 1 + k * 5, Math.max(1.5, this.x(z) - this.x(a)), 3);
+    });
+    // y grid + labels
+    const ticks = this.cfg.yTicks || niceTicks(lo, hi, Math.max(2, Math.round((h - 40) / 38)));
+    g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = muted; g.lineWidth = 1;
+    for (const v of ticks) {
+      if (v < lo - 1e-9 || v > hi + 1e-9) continue;
+      const y = Math.round(this.y(v)) + 0.5;
+      g.strokeStyle = Math.abs(v) < 1e-12 && lo < 0 ? axis : grid;
+      g.beginPath(); g.moveTo(this.m.l, y); g.lineTo(w - this.m.r, y); g.stroke();
+      g.fillText(this.cfg.yFmt ? this.cfg.yFmt(v) : String(+v.toFixed(3)), this.m.l - 7, y);
+    }
+    // x axis
+    const yb = h - this.m.b + 0.5;
+    g.strokeStyle = axis; g.beginPath(); g.moveTo(this.m.l, yb); g.lineTo(w - this.m.r, yb); g.stroke();
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (const v of niceTicks(T0, T1, Math.max(2, Math.floor((w - 60) / 70)))) g.fillText(`${+v.toFixed(2)}s`, this.x(v), h - this.m.b + 6);
+    // series
+    g.save();
+    g.beginPath(); g.rect(this.m.l, this.m.t - 2, w - this.m.l - this.m.r, h - this.m.t - this.m.b + 4); g.clip();
+    for (const s of this.cfg.series) {
+      const col = cssv(s.color);
+      if (s.dots) {
+        g.fillStyle = col;
+        for (let i = 0; i < N; i++) { const v = s.values[i]; if (fin(v)) { g.beginPath(); g.arc(this.x(T[i]), this.y(v), 1.8, 0, 7); g.fill(); } }
+        continue;
+      }
+      g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath(); let pen = false;
+      for (let i = 0; i < N; i++) {
+        const v = s.values[i];
+        if (!fin(v)) { pen = false; continue; }
+        const X = this.x(T[i]), Y = this.y(v);
+        if (pen) g.lineTo(X, Y); else { g.moveTo(X, Y); pen = true; }
+      }
+      g.stroke();
+    }
+    g.restore();
+    this.drawOver();
+  }
+  drawOver() {
+    const g = this.g1; if (!g) return;
+    const w = this.w, h = this.h;
+    g.clearRect(0, 0, w, h);
+    const ink = cssv("--ink"), surf = cssv("--surface"), muted = cssv("--muted");
+    const mark = (t, color, width) => {
+      const X = Math.round(this.x(t)) + 0.5;
+      g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.moveTo(X, this.m.t); g.lineTo(X, h - this.m.b); g.stroke();
+      return X;
+    };
+    const dots = (i) => {
+      for (const s of this.cfg.series) {
+        const v = s.values[i]; if (!fin(v) || v < this.lo || v > this.hi) continue;
+        g.fillStyle = cssv(s.color); g.strokeStyle = surf; g.lineWidth = 2;
+        g.beginPath(); g.arc(this.x(T[i]), this.y(v), 4, 0, 7); g.fill(); g.stroke();
+      }
+    };
+    mark(S.t, rgba(ink, 0.75), 1);
+    dots(idxAt(S.t));
+    const ht = this.hoverT != null ? this.hoverT : (this.focused ? S.t : null);
+    if (ht == null) { this.tip.hidden = true; return; }
+    const i = idxAt(ht);
+    if (this.hoverT != null) { mark(T[i], rgba(muted, 0.9), 1); dots(i); }
+    const tip = this.tip; tip.replaceChildren();
+    tip.append(el("div", "th", `t = ${T[i].toFixed(2)} s`));
+    for (const s of this.cfg.series) {
+      const row = el("div", "row"), k = el("i", "key-line"); k.style.background = `var(${s.color})`;
+      const v = s.values[i];
+      row.append(k, el("b", null, this.cfg.valFmt ? this.cfg.valFmt(v) : fmt(v, this.cfg.nd, this.cfg.unit)), el("span", null, s.label));
+      tip.append(row);
+    }
+    tip.hidden = false;
+    const X = this.x(T[i]), tw = tip.offsetWidth;
+    tip.style.left = (X + 12 + tw > w ? Math.max(0, X - 12 - tw) : X + 12) + "px";
+  }
+}
+
+/* ---------------- header & tiles ---------------- */
+const SM = D.summary, Q = SM.tracking_quality || {}, CAL = SM.calibration || {};
+$("#h-title").textContent = D.meta.name;
+{
+  const meta = $("#h-meta");
+  const pill = el("span", "pill");
+  const rating = Q.rating || "fair";
+  const icon = { good: ["--good", "M3 8.5l3 3 7-7"], fair: ["--warn", "M8 3.5v5.5M8 12.2v.3"], poor: ["--crit", "M4 4l8 8M12 4l-8 8"] }[rating] || ["--warn", "M8 3.5v5.5M8 12.2v.3"];
+  pill.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="var(${icon[0]})"/><path d="${icon[1]}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  pill.append(document.createTextNode(`Tracking ${rating}`));
+  meta.append(pill);
+  const bits = [`${fmt(SM.duration_s, 1)} s`, `${SM.frames} frames at ${fmt(SM.fps, 0)} fps`];
+  if (SM.resolution) bits.push(`${SM.resolution[0]} × ${SM.resolution[1]} px`);
+  bits.push(`scale: ${CAL.source || "?"}`);
+  if (D.meta.camera) bits.push(`camera ${D.meta.camera}`);
+  for (const b of bits) meta.append(el("span", null, b));
+  const ul = $("#h-warn");
+  for (const w of Q.warnings || []) ul.append(el("li", null, w));
+  if (!CAL.source || /assumed/.test(CAL.source)) ul.append(el("li", null, `Distances and speeds assume a ${fmt(CAL.climber_height_m, 2)} m climber. Re-run with --height for exact metres; angles and timing are unaffected.`));
+}
+{
+  const C = SM.com || {}, M = SM.moves || {}, L = SM.limbs || {};
+  const handPeak = Math.max(...["left_hand", "right_hand"].map(k => (L[k] && fin(L[k].peak_speed_xy_mps)) ? L[k].peak_speed_xy_mps : -1));
+  const tiles = [
+    ["Height gained", fmt(C.height_gain_m, 2), "m", "Centre of mass, start to highest point"],
+    ["Climb time", fmt(SM.duration_s, 1), "s", `${fmt(C.ascent_rate_m_per_min, 1)} m of height per minute`],
+    ["Hand moves", M.hand != null ? String(M.hand) : "–", "", `${M.foot ?? "–"} foot moves · ${M.dynamic ?? "–"} dynamic`],
+    ["Peak hand speed", handPeak >= 0 ? handPeak.toFixed(2) : "–", "m/s", "Fastest hand, in the wall plane"],
+    ["Still time", fin(C.immobility_ratio) ? (C.immobility_ratio * 100).toFixed(0) : "–", "%", "Centre of mass nearly motionless"],
+    ["Path entropy", fmt(C.geometric_entropy, 2), "", "Hip-path fluency index; lower is smoother"],
+  ];
+  const box = $("#kpis");
+  for (const [label, value, unit, cap] of tiles) {
+    const k = el("div", "kpi");
+    const v = el("div", "value", value); if (unit && value !== "–") v.append(el("small", null, unit));
+    k.append(el("div", "label", label), v, el("div", "cap", cap));
+    box.append(k);
+  }
+}
+
+/* ---------------- replay: skeleton on the wall ---------------- */
+const SK = D.skel, SKI = {}; SK.idx.forEach((lm, j) => SKI[lm] = j);
+const P = SK.idx.length;
+const skAt = (i, lm, axis) => SK.data[(i * P + SKI[lm]) * 3 + axis];
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [15, 19], [16, 20], [11, 23], [12, 24], [23, 24],
+  [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32], [7, 8], [0, 7], [0, 8]];
+const lmSide = lm => lm === 0 ? "center" : lm % 2 === 1 ? "left" : "right";
+const ENDS = [["left_hand", "left"], ["right_hand", "right"], ["left_foot", "left"], ["right_foot", "right"]];
+const SER = D.series;
+function bounds(pad) {
+  const xs = [], ys = [], zs = [];
+  for (let i = 0; i < N; i += Math.max(1, Math.floor(N / 600))) for (const lm of SK.idx) {
+    const x = skAt(i, lm, 0), y = skAt(i, lm, 1), z = skAt(i, lm, 2);
+    if (fin(x)) xs.push(x); if (fin(y)) ys.push(y); if (fin(z)) zs.push(z);
+  }
+  for (const h of D.hold_sites) { xs.push(h.X); ys.push(h.Y); }
+  const q = (a, p) => { const s = a.slice().sort((u, v) => u - v); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))] : 0; };
+  return { x0: q(xs, 0.005) - pad, x1: q(xs, 0.995) + pad, y0: q(ys, 0.005) - pad, y1: q(ys, 0.995) + pad,
+    z0: Math.min(q(zs, 0.01), -0.3) - 0.1, z1: Math.max(q(zs, 0.99), 0.3) + 0.1 };
+}
+const B = bounds(0.25);
+{
+  const lg = $("#wall-legend");
+  for (const [lab, v, type] of [["Left side", "--left", "line"], ["Right side", "--right", "line"], ["Centre of mass (last 2 s)", "--com", "line"], ["Hold", "--ink-2", "ring"]]) {
+    const sp = el("span"); const k = el("i", type === "ring" ? "key-dot" : "key-line");
+    if (type === "ring") { k.style.border = `2px solid var(${v})`; k.style.background = "transparent"; } else k.style.background = `var(${v})`;
+    sp.append(k, document.createTextNode(lab)); lg.append(sp);
+  }
+}
+const wallC = $("#wall");
+let wallG = null, WV = null;
+function wallLayout() {
+  const pane = wallC.parentElement, w = pane.clientWidth;
+  if (!w) return;
+  const front = (B.x1 - B.x0), side = (B.z1 - B.z0), hgt = (B.y1 - B.y0);
+  const gap = 26, labelH = 22;
+  let scale = (w - gap) / (front + side);
+  const vp = D.meta.video ? $("#video-pane").clientHeight : 0;
+  const maxH = Math.max(260, Math.min(620, vp || 560));
+  if (hgt * scale + labelH > maxH) scale = (maxH - labelH) / hgt;
+  const h = Math.round(hgt * scale + labelH);
+  const off = Math.max(0, (w - (front + side) * scale - gap) / 2);
+  wallG = setup(wallC, w, h);
+  WV = { w, h, s: scale, fx: off, sx: off + front * scale + gap, labelH };
+  drawWall();
+}
+function drawWall() {
+  if (!wallG) return;
+  const g = wallG, V = WV, i = idxAt(S.t);
+  const ink = cssv("--ink"), ink2 = cssv("--ink-2"), grid = cssv("--grid"), muted = cssv("--muted"), surf = cssv("--surface");
+  const L = cssv("--left"), R = cssv("--right"), CM = cssv("--com");
+  const colOf = s => s === "left" ? L : s === "right" ? R : ink2;
+  g.clearRect(0, 0, V.w, V.h);
+  const FX = x => V.fx + (x - B.x0) * V.s, FY = y => V.labelH + (B.y1 - y) * V.s, SX = z => V.sx + (z - B.z0) * V.s;
+  g.font = `12px ${bodyFont()}`; g.fillStyle = muted; g.textBaseline = "top"; g.textAlign = "left";
+  g.fillText("Front: wall plane", FX(B.x0), 2);
+  g.fillText("Side: depth", SX(B.z0), 2);
+  // floor-to-ceiling grid every 0.5 m
+  g.strokeStyle = grid; g.lineWidth = 1;
+  for (let y = Math.ceil(B.y0 * 2) / 2; y <= B.y1; y += 0.5) {
+    const Y = Math.round(FY(y)) + 0.5;
+    g.beginPath(); g.moveTo(FX(B.x0), Y); g.lineTo(FX(B.x1), Y); g.moveTo(SX(B.z0), Y); g.lineTo(SX(B.z1), Y); g.stroke();
+  }
+  // side view: the wall sits behind the climber (negative Z)
+  g.strokeStyle = rgba(ink2, 0.5); g.lineWidth = 1;
+  const zx = Math.round(SX(0)) + 0.5;
+  g.beginPath(); g.moveTo(zx, V.labelH); g.lineTo(zx, V.h); g.stroke();
+  g.fillStyle = muted; g.textAlign = "center"; g.fillText("hips", zx, V.h - 14);
+  g.textAlign = "left"; g.fillText("← wall", SX(B.z0) + 2, V.h - 14);
+  // holds
+  for (const h of D.hold_sites) {
+    g.strokeStyle = rgba(ink2, 0.6); g.lineWidth = 1.5;
+    g.beginPath(); g.arc(FX(h.X), FY(h.Y), 6, 0, 7); g.stroke();
+  }
+  // COM trail
+  const c = SER.com, n0 = Math.max(0, i - Math.round(2 / DT));
+  g.strokeStyle = CM; g.lineWidth = 2; g.lineCap = "round"; g.lineJoin = "round";
+  for (const [fx, fy] of [[FX, "X"], [SX, "Z"]]) {
+    g.beginPath(); let pen = false;
+    for (let k = n0; k <= i; k++) {
+      const a = c[fy][k], b = c.Y[k];
+      if (!fin(a) || !fin(b)) { pen = false; continue; }
+      const X = fx(a), Y = FY(b);
+      if (pen) g.lineTo(X, Y); else { g.moveTo(X, Y); pen = true; }
+    }
+    g.stroke();
+  }
+  // skeleton, front and side
+  const draw = (proj) => {
+    for (const [a, b] of BONES) {
+      const pa = proj(a), pb = proj(b);
+      if (!pa || !pb) continue;
+      const s = lmSide(a) === lmSide(b) ? lmSide(a) : "center";
+      g.strokeStyle = colOf(s); g.lineWidth = 3;
+      g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+    }
+  };
+  const pf = lm => { const x = skAt(i, lm, 0), y = skAt(i, lm, 1); return fin(x) && fin(y) ? [FX(x), FY(y)] : null; };
+  const ps = lm => { const z = skAt(i, lm, 2), y = skAt(i, lm, 1); return fin(z) && fin(y) ? [SX(z), FY(y)] : null; };
+  draw(pf); draw(ps);
+  const head = pf(0);
+  if (head) { g.fillStyle = ink2; g.beginPath(); g.arc(head[0], head[1], 5, 0, 7); g.fill(); }
+  // hands and feet: filled = still, ring + arrow = moving
+  for (const [name, side] of ENDS) {
+    const s = SER[name]; const x = s.X[i], y = s.Y[i];
+    if (!fin(x) || !fin(y)) continue;
+    const col = colOf(side), X = FX(x), Y = FY(y);
+    if (s.still[i]) {
+      g.fillStyle = col; g.strokeStyle = surf; g.lineWidth = 2;
+      g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill(); g.stroke();
+    } else {
+      g.strokeStyle = col; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(X, Y, 5, 0, 7); g.stroke();
+      const vx = s.vX[i], vy = s.vY[i];
+      if (fin(vx) && fin(vy) && Math.hypot(vx, vy) > 0.15) {
+        const ex = X + vx * 0.25 * V.s, ey = Y - vy * 0.25 * V.s, ang = Math.atan2(ey - Y, ex - X);
+        g.beginPath(); g.moveTo(X, Y); g.lineTo(ex, ey); g.stroke();
+        g.beginPath(); g.moveTo(ex, ey);
+        g.lineTo(ex - 8 * Math.cos(ang - 0.45), ey - 8 * Math.sin(ang - 0.45));
+        g.lineTo(ex - 8 * Math.cos(ang + 0.45), ey - 8 * Math.sin(ang + 0.45));
+        g.closePath(); g.fillStyle = col; g.fill();
+      }
+    }
+  }
+  const cx = c.X[i], cy = c.Y[i], cz = c.Z[i];
+  g.fillStyle = CM; g.strokeStyle = surf; g.lineWidth = 2;
+  if (fin(cx) && fin(cy)) { g.beginPath(); g.arc(FX(cx), FY(cy), 6, 0, 7); g.fill(); g.stroke(); }
+  if (fin(cz) && fin(cy)) { g.beginPath(); g.arc(SX(cz), FY(cy), 6, 0, 7); g.fill(); g.stroke(); }
+}
+subs.add(drawWall);
+
+/* ---------------- holds & moves timeline ---------------- */
+const ganttHost = $("#gantt");
+const gC = el("canvas"), gTip = el("div", "tip"); gTip.hidden = true;
+const gPlot = el("div", "plot"); gPlot.append(gC, gTip); ganttHost.append(gPlot);
+const ROWS = [["left_hand", "Left hand", "left"], ["right_hand", "Right hand", "right"], ["left_foot", "Left foot", "left"], ["right_foot", "Right foot", "right"]];
+let GG = null, GV = null, gRects = [];
+function ganttDraw() {
+  const w = gPlot.clientWidth; if (!w) return;
+  const rowH = 30, top = 6, bot = 24, h = top + ROWS.length * rowH + bot;
+  gPlot.style.height = h + "px";
+  GG = setup(gC, w, h);
+  GV = { w, h, l: 82, r: 12, top, rowH, bot };
+  ganttOver();
+}
+const gx = t => GV.l + (t - T0) / ((T1 - T0) || 1) * (GV.w - GV.l - GV.r);
+function ganttOver() {
+  if (!GG) return;
+  const g = GG, V = GV, surf = cssv("--surface"), ink = cssv("--ink"), ink2 = cssv("--ink-2"), muted = cssv("--muted"), axis = cssv("--axis"), grid = cssv("--grid");
+  g.clearRect(0, 0, V.w, V.h);
+  g.font = `12px ${bodyFont()}`;
+  gRects = [];
+  ROWS.forEach(([limb, label, side], r) => {
+    const yc = V.top + r * V.rowH + V.rowH / 2, col = cssv(SIDE[side]);
+    g.fillStyle = ink2; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(label, 0, yc);
+    g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); g.moveTo(V.l, Math.round(yc) + 0.5); g.lineTo(V.w - V.r, Math.round(yc) + 0.5); g.stroke();
+    for (const hd of D.holds.filter(h => h.limb === limb)) {
+      const x0 = gx(hd.start_s), x1 = Math.max(x0 + 3, gx(hd.end_s)), bh = 16;
+      g.fillStyle = col;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x0, yc - bh / 2, x1 - x0, bh, 4); else g.rect(x0, yc - bh / 2, x1 - x0, bh);
+      g.fill();
+      gRects.push({ x0, x1, y0: yc - bh / 2, y1: yc + bh / 2, hd, label });
+      const txt = hd.hold_id || "";
+      if (txt && g.measureText(txt).width + 10 < x1 - x0) {
+        g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(txt, (x0 + x1) / 2, yc + 0.5);
+      }
+    }
+    for (const mv of D.moves.filter(m => m.limb === limb)) {
+      if (!mv.dynamic) continue;
+      const xm = gx((mv.start_s + mv.end_s) / 2);
+      g.fillStyle = ink; g.strokeStyle = surf; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(xm, yc - 6); g.lineTo(xm + 6, yc); g.lineTo(xm, yc + 6); g.lineTo(xm - 6, yc); g.closePath(); g.fill(); g.stroke();
+    }
+  });
+  const yb = V.h - V.bot + 0.5;
+  g.strokeStyle = axis; g.beginPath(); g.moveTo(V.l, yb); g.lineTo(V.w - V.r, yb); g.stroke();
+  g.fillStyle = muted; g.textAlign = "center"; g.textBaseline = "top";
+  for (const v of niceTicks(T0, T1, Math.max(2, Math.floor((V.w - 100) / 70)))) g.fillText(`${+v.toFixed(2)}s`, gx(v), V.h - V.bot + 6);
+  const X = Math.round(gx(S.t)) + 0.5;
+  g.strokeStyle = rgba(ink, 0.75); g.lineWidth = 1; g.beginPath(); g.moveTo(X, V.top - 4); g.lineTo(X, V.h - V.bot); g.stroke();
+}
+subs.add(ganttOver);
+gPlot.addEventListener("pointermove", e => {
+  if (!GV) return;
+  const r = gPlot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const hit = gRects.find(q => x >= q.x0 - 2 && x <= q.x1 + 2 && y >= q.y0 - 5 && y <= q.y1 + 5);
+  if (!hit) { gTip.hidden = true; return; }
+  gTip.replaceChildren(el("div", "th", hit.label), el("div", null, `${hit.hd.hold_id || "hold"} · ${hit.hd.start_s.toFixed(2)}–${hit.hd.end_s.toFixed(2)} s (${hit.hd.duration_s.toFixed(2)} s)`));
+  gTip.hidden = false;
+  const tw = gTip.offsetWidth;
+  gTip.style.left = (x + 12 + tw > GV.w ? Math.max(0, x - 12 - tw) : x + 12) + "px";
+});
+gPlot.addEventListener("pointerleave", () => { gTip.hidden = true; });
+gPlot.addEventListener("click", e => {
+  if (!GV) return;
+  const r = gPlot.getBoundingClientRect(), x = e.clientX - r.left;
+  if (x < GV.l) return;
+  stop(); setT(T0 + (x - GV.l) / (GV.w - GV.l - GV.r) * (T1 - T0));
+});
+
+/* ---------------- support bars ---------------- */
+{
+  const box = $("#support"), sup = SM.support || {};
+  const rows = [[4, "4 limbs"], [3, "3 limbs"], [2, "2 limbs"], [1, "1 limb"], [0, "None"]];
+  for (const [n, lab] of rows) {
+    const v = sup[`${n}_limbs_still_frac`];
+    const b = el("div", "b"), tr = el("div", "track"), f = el("div", "fill");
+    f.style.width = fin(v) ? `${(v * 100).toFixed(1)}%` : "0";
+    tr.append(f);
+    b.append(el("span", null, lab), tr, el("span", "v", fin(v) ? `${Math.round(v * 100)}%` : "–"));
+    box.append(b);
+  }
+}
+
+/* ---------------- direction rose ---------------- */
+const roseC = $("#rose");
+{
+  const lg = $("#rose-legend");
+  for (const [lab, v] of [["Left", "--left"], ["Right", "--right"]]) {
+    const sp = el("span"), k = el("i", "key-dot"); k.style.background = `var(${v})`; sp.append(k, document.createTextNode(lab)); lg.append(sp);
+  }
+}
+function drawRose() {
+  const w = roseC.parentElement.clientWidth - 32; if (w <= 0) return;
+  const h = Math.min(260, Math.max(180, w * 0.5));
+  const g = setup(roseC, w, h);
+  const grid = cssv("--grid"), muted = cssv("--muted"), surf = cssv("--surface"), ink2 = cssv("--ink-2");
+  const NS = 12, groups = [["hand", "Hands"], ["foot", "Feet"]];
+  const counts = groups.map(([type]) => {
+    const c = Array.from({ length: NS }, () => [0, 0]);
+    for (const m of D.moves) if (m.limb_type === type && fin(m.direction_deg)) {
+      const a = ((m.direction_deg % 360) + 360) % 360, k = Math.floor(((a + 15) % 360) / 30);
+      c[k][m.limb.startsWith("left") ? 0 : 1]++;
+    }
+    return c;
+  });
+  const maxc = Math.max(1, ...counts.flat().map(([a, b]) => a + b));
+  g.font = `12px ${bodyFont()}`;
+  groups.forEach(([type, title], gi) => {
+    const cx = w * (gi === 0 ? 0.25 : 0.75), cy = h / 2 + 10, R = Math.min(w / 4 - 34, h / 2 - 34);
+    const total = counts[gi].reduce((acc, [a, b]) => acc + a + b, 0);
+    g.fillStyle = ink2; g.textAlign = "center"; g.textBaseline = "top";
+    g.fillText(`${title} · ${total ? `${total} move${total === 1 ? "" : "s"}` : "none detected"}`, cx, 0);
+    g.strokeStyle = grid; g.lineWidth = 1;
+    for (const f of [0.5, 1]) { g.beginPath(); g.arc(cx, cy, R * f, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+    g.fillStyle = muted; g.textBaseline = "middle";
+    g.fillText("up", cx, cy - R - 9); g.fillText("down", cx, cy + R + 9);
+    g.textAlign = "left"; g.fillText("right", cx + R + 5, cy); g.textAlign = "right"; g.fillText("left", cx - R - 5, cy);
+    counts[gi].forEach(([lc, rc], k) => {
+      const a0 = (k * 30 - 15 + 2) * Math.PI / 180, a1 = (k * 30 + 15 - 2) * Math.PI / 180;
+      let r0 = 0;
+      for (const [cnt, v] of [[lc, "--left"], [rc, "--right"]]) {
+        if (!cnt) continue;
+        const r1 = r0 + (cnt / maxc) * R;
+        g.fillStyle = cssv(v);
+        g.beginPath(); g.arc(cx, cy, r1, -a1, -a0); g.arc(cx, cy, r0, -a0, -a1, true); g.closePath(); g.fill();
+        g.strokeStyle = surf; g.lineWidth = 2; g.stroke();
+        r0 = r1;
+      }
+    });
+  });
+}
+
+/* ---------------- charts ---------------- */
+const speedHost = $("#speed-charts"), comHost = $("#com-charts"), xyzHost = $("#xyz-charts"), angHost = $("#angle-charts");
+const stillBands = (a, b) => [{ color: "--left", spans: spansOf(SER[a].still) }, { color: "--right", spans: spansOf(SER[b].still) }];
+new TimeChart(speedHost, { title: "Hands", note: "m/s", unit: " m/s", zero: true,
+  series: [{ label: "Left hand", color: "--left", values: SER.left_hand.speed_xy }, { label: "Right hand", color: "--right", values: SER.right_hand.speed_xy }],
+  bands: stillBands("left_hand", "right_hand") });
+new TimeChart(speedHost, { title: "Feet", note: "m/s", unit: " m/s", zero: true,
+  series: [{ label: "Left foot", color: "--left", values: SER.left_foot.speed_xy }, { label: "Right foot", color: "--right", values: SER.right_foot.speed_xy }],
+  bands: stillBands("left_foot", "right_foot") });
+new TimeChart(comHost, { title: "Height", note: "m above the starting hip height", unit: " m",
+  series: [{ label: "Centre of mass", color: "--com", values: SER.com.Y }] });
+new TimeChart(comHost, { title: "Speed", note: "m/s, in the wall plane", unit: " m/s", zero: true,
+  series: [{ label: "Centre of mass", color: "--com", values: SER.com.speed_xy }] });
+if (D.hip_wall && D.hip_wall.some(fin)) {
+  new TimeChart(comHost, { title: "Hips out from the feet", note: "m, depth between hips and planted feet (estimate)", unit: " m",
+    series: [{ label: "Hip distance", color: "--com", values: D.hip_wall }] });
+}
+
+const ANG = D.angles;
+const degFmt = v => `${Math.round(v)}°`;
+for (const [joint, title] of [["elbow", "Elbows"], ["shoulder", "Shoulders"], ["hip", "Hips"], ["knee", "Knees"]]) {
+  new TimeChart(angHost, { title, note: "degrees", unit: "°", nd: 0, yFixed: [0, 180], yTicks: [0, 45, 90, 135, 180], yFmt: degFmt,
+    valFmt: v => fin(v) ? `${Math.round(v)}°` : "–",
+    series: [{ label: "Left", color: "--left", values: ANG[`left_${joint}`] }, { label: "Right", color: "--right", values: ANG[`right_${joint}`] }] });
+}
+
+// XYZ explorer
+const ptSel = $("#xyz-point");
+for (const p of D.points) { const o = el("option", null, nice(p)); o.value = p; ptSel.append(o); }
+let xyzMode = "pos", xyzCharts = [];
+const headingFmt = v => { const m = { 0: "0° right", 90: "90° up", 180: "180° left", "-90": "−90° down", "-180": "−180° left" }; return m[String(Math.round(v))] || `${Math.round(v)}°`; };
+function buildXYZ() {
+  for (const c of xyzCharts) c.destroy();
+  xyzCharts = [];
+  const p = ptSel.value, s = SER[p], col = SIDE[sideOf(p)], lab = nice(p);
+  const defs = xyzMode === "pos"
+    ? [["X", "X (along the wall)", "m, + right", " m"], ["Y", "Y (height)", "m, + up", " m"], ["Z", "Z (depth)", "m, + away from the wall", " m"]]
+    : [["vX", "X velocity", "m/s, + right", " m/s"], ["vY", "Y velocity", "m/s, + up", " m/s"], ["vZ", "Z velocity", "m/s, + away from the wall", " m/s"]];
+  for (const [key, title, note, unit] of defs) {
+    xyzCharts.push(new TimeChart(xyzHost, { title, note, unit, height: 150, series: [{ label: lab, color: col, values: s[key] }] }));
+  }
+  xyzCharts.push(new TimeChart(xyzHost, { title: "Direction of motion", note: "heading in the wall plane while moving", height: 150,
+    yFixed: [-180, 180], yTicks: [-180, -90, 0, 90, 180], yFmt: v => ({ "-180": "left", "-90": "down", 0: "right", 90: "up", 180: "left" })[String(v)],
+    valFmt: v => fin(v) ? headingFmt(v) : "not moving", series: [{ label: lab, color: col, values: s.heading, dots: true }] }));
+}
+ptSel.value = D.points.includes("right_hand") ? "right_hand" : D.points[0];
+ptSel.addEventListener("change", buildXYZ);
+for (const [id, mode] of [["#xyz-pos", "pos"], ["#xyz-vel", "vel"]]) {
+  $(id).addEventListener("click", () => {
+    xyzMode = mode;
+    $("#xyz-pos").setAttribute("aria-pressed", String(mode === "pos"));
+    $("#xyz-vel").setAttribute("aria-pressed", String(mode === "vel"));
+    buildXYZ();
+  });
+}
+buildXYZ();
+
+/* ---------------- range of motion ---------------- */
+{
+  const tbl = $("#rom"), R = SM.angles || {};
+  const thead = el("thead"), tr = el("tr");
+  for (const [h, c] of [["Joint", ""], ["Min", "num"], ["Median", "num"], ["Max", "num"], ["Typical range (5th–95th pct)", ""]]) tr.append(el("th", c, h));
+  thead.append(tr); tbl.append(thead);
+  const tb = el("tbody");
+  for (const j of ["elbow", "shoulder", "hip", "knee", "ankle", "wrist"]) for (const side of ["left", "right"]) {
+    const r = R[`${side}_${j}`]; if (!r) continue;
+    const row = el("tr"), name = el("td");
+    const k = el("i", "key-dot"); k.style.background = `var(${SIDE[side]})`; k.style.marginRight = "8px";
+    name.append(k, document.createTextNode(`${side === "left" ? "Left" : "Right"} ${j}`));
+    row.append(name, el("td", "num", `${Math.round(r.min)}°`), el("td", "num", `${Math.round(r.median)}°`), el("td", "num", `${Math.round(r.max)}°`));
+    const cell = el("td"), strip = el("div", "strip"), bar = el("i"), med = el("b");
+    bar.style.left = `${(r.p5 / 180) * 100}%`; bar.style.width = `${Math.max(1, ((r.p95 - r.p5) / 180) * 100)}%`;
+    med.style.left = `calc(${(r.median / 180) * 100}% - 1px)`;
+    strip.append(bar, med); strip.title = `${Math.round(r.p5)}°–${Math.round(r.p95)}°`;
+    cell.append(strip); row.append(cell); tb.append(row);
+  }
+  tbl.append(tb);
+}
+
+/* ---------------- route map ---------------- */
+const mapC = $("#map");
+{
+  const lg = $("#map-legend");
+  for (const [lab, v, ring] of [["Centre of mass", "--com"], ["Left hand / foot", "--left"], ["Right hand / foot", "--right"], ["Hold (Hn = order of first use)", "--ink-2", true]]) {
+    const sp = el("span"), k = el("i", ring ? "key-dot" : "key-line");
+    if (ring) { k.style.border = `2px solid var(${v})`; k.style.background = "transparent"; } else k.style.background = `var(${v})`;
+    sp.append(k, document.createTextNode(lab)); lg.append(sp);
+  }
+}
+let MG = null, MV = null;
+function mapDraw() {
+  const w = mapC.parentElement.clientWidth - 32; if (w <= 0) return;
+  const bw = B.x1 - B.x0, bh = B.y1 - B.y0;
+  let s = w / bw; const hmax = 640;
+  if (bh * s > hmax) s = hmax / bh;
+  const h = Math.round(bh * s) + 24, ox = (w - bw * s) / 2;
+  MG = setup(mapC, w, h); MV = { w, h, s, ox };
+  mapOver();
+}
+function mapOver() {
+  if (!MG) return;
+  const g = MG, V = MV, grid = cssv("--grid"), muted = cssv("--muted"), ink2 = cssv("--ink-2"), surf = cssv("--surface");
+  const X = x => V.ox + (x - B.x0) * V.s, Y = y => (B.y1 - y) * V.s;
+  g.clearRect(0, 0, V.w, V.h);
+  g.font = `11.5px ${bodyFont()}`;
+  g.strokeStyle = grid; g.lineWidth = 1; g.fillStyle = muted; g.textBaseline = "middle"; g.textAlign = "left";
+  for (let y = Math.ceil(B.y0 * 2) / 2; y <= B.y1; y += 0.5) {
+    const yy = Math.round(Y(y)) + 0.5; g.beginPath(); g.moveTo(X(B.x0), yy); g.lineTo(X(B.x1), yy); g.stroke();
+    if (Math.abs(y - Math.round(y)) < 1e-6) g.fillText(`${y.toFixed(0)} m`, X(B.x0) + 2, yy - 7);
+  }
+  for (let x = Math.ceil(B.x0 * 2) / 2; x <= B.x1; x += 0.5) {
+    const xx = Math.round(X(x)) + 0.5; g.beginPath(); g.moveTo(xx, Y(B.y1)); g.lineTo(xx, Y(B.y0)); g.stroke();
+  }
+  const path = (s, col, width, alpha) => {
+    g.strokeStyle = rgba(col, alpha); g.lineWidth = width; g.lineJoin = "round"; g.lineCap = "round";
+    g.beginPath(); let pen = false;
+    for (let i = 0; i < N; i++) {
+      const a = s.X[i], b = s.Y[i];
+      if (!fin(a) || !fin(b)) { pen = false; continue; }
+      if (pen) g.lineTo(X(a), Y(b)); else { g.moveTo(X(a), Y(b)); pen = true; }
+    }
+    g.stroke();
+  };
+  const L = cssv("--left"), R = cssv("--right"), CM = cssv("--com");
+  path(SER.left_foot, L, 1.2, 0.35); path(SER.right_foot, R, 1.2, 0.35);
+  path(SER.left_hand, L, 1.6, 0.6); path(SER.right_hand, R, 1.6, 0.6);
+  path(SER.com, CM, 2.5, 1);
+  for (const h of D.hold_sites) {
+    g.strokeStyle = ink2; g.lineWidth = 2; g.fillStyle = surf;
+    g.beginPath(); g.arc(X(h.X), Y(h.Y), 7, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = ink2; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(h.id, X(h.X) + 10, Y(h.Y));
+  }
+  const i = idxAt(S.t);
+  for (const [name, side] of ENDS) {
+    const s = SER[name]; if (!fin(s.X[i]) || !fin(s.Y[i])) continue;
+    g.fillStyle = cssv(SIDE[side]); g.strokeStyle = surf; g.lineWidth = 2;
+    g.beginPath(); g.arc(X(s.X[i]), Y(s.Y[i]), 5, 0, 7); g.fill(); g.stroke();
+  }
+  if (fin(SER.com.X[i]) && fin(SER.com.Y[i])) {
+    g.fillStyle = CM; g.strokeStyle = surf; g.lineWidth = 2;
+    g.beginPath(); g.arc(X(SER.com.X[i]), Y(SER.com.Y[i]), 6, 0, 7); g.fill(); g.stroke();
+  }
+}
+subs.add(mapOver);
+
+/* ---------------- moves table ---------------- */
+const movesTbl = $("#moves");
+let moveSort = { key: "start_s", dir: 1 };
+const MCOLS = [
+  ["move", "#", "num", v => String(v)],
+  ["limb", "Limb", "", null],
+  ["start_s", "Start", "num", v => `${v.toFixed(2)} s`],
+  ["duration_s", "Duration", "num", v => `${v.toFixed(2)} s`],
+  ["distance_m", "Distance", "num", v => `${v.toFixed(2)} m`],
+  ["direction_deg", "Direction", "", null],
+  ["peak_speed_xy_mps", "Peak speed", "num", v => fin(v) ? `${v.toFixed(2)} m/s` : "–"],
+  ["dynamic", "Type", "", null],
+  ["confidence", "Visibility", "num", v => fin(v) ? `${Math.round(v * 100)}%` : "–"],
+];
+function arrowSvg(deg) {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "-8 -8 16 16"); s.setAttribute("class", "dir"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M-6 0H5M1.5 -3.5L5.5 0L1.5 3.5");
+  p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.8"); p.setAttribute("fill", "none");
+  p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+  p.setAttribute("transform", `rotate(${-deg})`);
+  s.append(p); return s;
+}
+function buildMoves() {
+  movesTbl.replaceChildren();
+  const thead = el("thead"), tr = el("tr");
+  for (const [key, label, cls] of MCOLS) {
+    const th = el("th", cls), b = el("button", null, label + (moveSort.key === key ? (moveSort.dir > 0 ? " ↑" : " ↓") : ""));
+    b.type = "button";
+    b.addEventListener("click", () => { moveSort = { key, dir: moveSort.key === key ? -moveSort.dir : 1 }; buildMoves(); });
+    th.setAttribute("aria-sort", moveSort.key === key ? (moveSort.dir > 0 ? "ascending" : "descending") : "none");
+    th.append(b); tr.append(th);
+  }
+  thead.append(tr); movesTbl.append(thead);
+  const tb = el("tbody");
+  const rows = D.moves.slice().sort((a, b) => {
+    const x = a[moveSort.key], y = b[moveSort.key];
+    return (x > y ? 1 : x < y ? -1 : 0) * moveSort.dir;
+  });
+  if (!rows.length) { const r = el("tr"), td = el("td", "muted", "No moves were detected."); td.colSpan = MCOLS.length; r.append(td); tb.append(r); }
+  for (const m of rows) {
+    const r = el("tr", "clickable"); r.tabIndex = 0; r.dataset.start = m.start_s; r.dataset.end = m.end_s;
+    for (const [key, , cls, f] of MCOLS) {
+      const td = el("td", cls);
+      if (key === "limb") {
+        const k = el("i", "key-dot"); k.style.background = `var(${SIDE[sideOf(m.limb)]})`; k.style.marginRight = "8px";
+        td.append(k, document.createTextNode(nice(m.limb)));
+      } else if (key === "direction_deg") {
+        td.append(arrowSvg(m.direction_deg), document.createTextNode(`${Math.round(m.direction_deg)}°`));
+      } else if (key === "dynamic") {
+        td.append(el("span", m.dynamic ? "tag dyn" : "tag", m.dynamic ? "dynamic" : "static"));
+      } else td.textContent = f(m[key]);
+      r.append(td);
+    }
+    const go = () => { stop(); setT(m.start_s); };
+    r.addEventListener("click", go);
+    r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    tb.append(r);
+  }
+  movesTbl.append(tb);
+}
+buildMoves();
+subs.add(() => {
+  for (const r of movesTbl.querySelectorAll("tbody tr.clickable")) {
+    const on = S.t >= +r.dataset.start - 1e-6 && S.t <= +r.dataset.end + 1e-6;
+    r.classList.toggle("current", on);
+  }
+});
+
+/* ---------------- method notes ---------------- */
+{
+  const defs = $("#defs");
+  const items = [
+    ["Wall frame.", "X runs along the wall (+ right as seen from the camera), Y is up, Z is depth relative to the hips (+ towards the camera). X/Y start at the hip position in the first frame. Left and right are the climber's own."],
+    ["Speeds", "are measured in the wall plane unless marked 3D. Directions use 0° = right, 90° = straight up, ±180° = left."],
+    ["Holds and moves.", "A hand or foot that stays within a few centimetres for 0.3 s or longer counts as still; relocations over 10 cm (hands) or 15 cm (feet) count as moves. A move is dynamic when the centre of mass exceeds 0.9 m/s during it."],
+    ["Accuracy.", `X/Y come from 2D pose landmarks and are the most reliable. Z comes from the model's 3D skeleton and is best read as relative (roughly ±10–15 cm). Scale: ${CAL.source || "unknown"} (${fmt(CAL.metres_per_pixel * 1000, 2)} mm per pixel).`],
+    ["Occlusion.", "When the model reports a limb as hidden, its position is estimated from the motion around it and it is left out of move detection and peak speeds."],
+    ["Path entropy", "(geometric index of entropy) compares the hip path length with the perimeter of its convex hull; efficient, direct climbing scores lower."],
+  ];
+  for (const [b, t] of items) { const p = el("p"); p.append(el("b", null, b + " "), document.createTextNode(t)); defs.append(p); }
+  if (D.meta.files && D.meta.files.length) {
+    const box = $("#files"); box.hidden = false;
+    box.append(el("h3", null, "Data files in this folder"));
+    for (const [f, d] of D.meta.files) { const p = el("p"); p.append(el("code", null, f), document.createTextNode(" " + d)); box.append(p); }
+  }
+  $("#foot").textContent = `Generated by ClimbSight ${D.meta.version} · pose model: MediaPipe Pose Landmarker (${D.meta.model}) · ${D.meta.generated}`;
+}
+
+/* ---------------- layout & theme ---------------- */
+function redrawAll() {
+  wallLayout(); ganttDraw(); drawRose(); mapDraw();
+  for (const c of redrawers) c.draw();
+}
+let rz = 0;
+const ro = new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(redrawAll); });
+ro.observe(document.querySelector(".wrap"));
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (vid) vid.addEventListener("loadedmetadata", redrawAll);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
+redrawAll();
+setT(T0);
+})();
+</script>

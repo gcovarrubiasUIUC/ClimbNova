@@ -1,0 +1,24 @@
+{
+  "training_trials": [
+    "trial_01"
+  ],
+  "feature_names": [
+    "bias",
+    "distance_per_hold_radius",
+    "distance_per_wall_height",
+    "relative_y"
+  ],
+  "weights": [
+    4.6451017572785105,
+    -1.3510525117196865,
+    -1.094377133039997,
+    -0.18894829544134953
+  ],
+  "stats": {
+    "annotated_hand_samples": 326,
+    "usable_hand_samples": 284,
+    "training_top1_correct": 278,
+    "training_top1": 0.9788732394366197,
+    "independent_validation": false
+  }
+}
