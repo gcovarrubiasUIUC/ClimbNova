@@ -7,13 +7,39 @@ const limbLabels = {
 
 type Limb = keyof typeof limbLabels;
 
+export const joints = [
+  "shoulder",
+  "elbow",
+  "wrist",
+  "hip",
+  "knee",
+  "ankle",
+] as const;
+type Joint = `${"left" | "right"}_${(typeof joints)[number]}`;
+
+export type MovementSample = {
+  tSec: number;
+  x: number | null;
+  y: number | null;
+  bodySpeed: number | null;
+  intensity: number | null;
+};
+
+export type MovementDetails = {
+  samples: MovementSample[];
+  intervalSec: number;
+  heightM: number | null;
+  jointRanges: Partial<Record<Joint, [number, number]>>;
+};
+
 export type ClimbSightReport = {
   videoName: string;
   durationSec: number;
   poseCoverage: number;
   quality: "good" | "fair" | "poor";
   warnings: string[];
-  moves: { limb: Limb; startSec: number; endSec: number }[];
+  moves: { limb: Limb; startSec: number; endSec: number; meanSpeed?: number }[];
+  details?: MovementDetails;
 };
 
 export const climbSightLimbLabel = (limb: Limb) => limbLabels[limb];
@@ -26,6 +52,82 @@ const isNumber = (value: unknown): value is number =>
 
 const isLimb = (value: unknown): value is Limb =>
   typeof value === "string" && Object.hasOwn(limbLabels, value);
+
+function parseDetails(value: unknown, duration: number): MovementDetails {
+  const invalid = () =>
+    new Error("Movement analysis returned invalid chart data.");
+  if (
+    !isObject(value) ||
+    !isNumber(value.intervalSec) ||
+    value.intervalSec <= 0 ||
+    !(
+      value.heightM === null ||
+      (isNumber(value.heightM) && value.heightM >= 0.8 && value.heightM <= 2.5)
+    ) ||
+    !Array.isArray(value.samples) ||
+    value.samples.length > 350 ||
+    !isObject(value.jointRanges)
+  )
+    throw invalid();
+
+  let previous = -1;
+  const samples = value.samples.map((sample: unknown) => {
+    if (
+      !isObject(sample) ||
+      !isNumber(sample.tSec) ||
+      sample.tSec <= previous ||
+      sample.tSec < 0 ||
+      sample.tSec > duration ||
+      !(sample.x === null || isNumber(sample.x)) ||
+      !(sample.y === null || isNumber(sample.y)) ||
+      !(
+        sample.bodySpeed === null ||
+        (isNumber(sample.bodySpeed) && sample.bodySpeed >= 0)
+      ) ||
+      !(
+        sample.intensity === null ||
+        (isNumber(sample.intensity) &&
+          sample.intensity >= 0 &&
+          sample.intensity <= 100)
+      )
+    )
+      throw invalid();
+    previous = sample.tSec;
+    return {
+      tSec: sample.tSec,
+      x: sample.x,
+      y: sample.y,
+      bodySpeed: sample.bodySpeed,
+      intensity: sample.intensity,
+    };
+  });
+
+  const jointRanges: MovementDetails["jointRanges"] = {};
+  for (const joint of joints) {
+    for (const side of ["left", "right"] as const) {
+      const key = `${side}_${joint}` as const;
+      const range = value.jointRanges[key];
+      if (range === undefined) continue;
+      if (
+        !Array.isArray(range) ||
+        range.length !== 2 ||
+        !isNumber(range[0]) ||
+        !isNumber(range[1]) ||
+        range[0] < 0 ||
+        range[1] > 180 ||
+        range[0] > range[1]
+      )
+        throw invalid();
+      jointRanges[key] = [range[0], range[1]];
+    }
+  }
+  return {
+    samples,
+    intervalSec: value.intervalSec,
+    heightM: value.heightM,
+    jointRanges,
+  };
+}
 
 export function parseClimbSightReport(value: unknown): ClimbSightReport {
   if (
@@ -60,9 +162,19 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
       move.endSec <= move.startSec ||
       move.endSec > durationSec
     ) {
-      throw new Error("Movement analysis returned a move with an invalid timestamp.");
+      throw new Error(
+        "Movement analysis returned a move with an invalid timestamp.",
+      );
     }
-    return { limb: move.limb, startSec: move.startSec, endSec: move.endSec };
+    return {
+      limb: move.limb,
+      startSec: move.startSec,
+      endSec: move.endSec,
+      meanSpeed:
+        isNumber(move.meanSpeed) && move.meanSpeed >= 0
+          ? move.meanSpeed
+          : undefined,
+    };
   });
   return {
     videoName: value.videoName,
@@ -71,5 +183,9 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
     quality: value.quality,
     warnings: value.warnings,
     moves,
+    details:
+      value.details === undefined
+        ? undefined
+        : parseDetails(value.details, durationSec),
   };
 }

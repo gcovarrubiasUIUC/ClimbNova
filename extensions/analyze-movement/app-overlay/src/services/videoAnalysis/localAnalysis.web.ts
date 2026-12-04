@@ -13,6 +13,7 @@ async function submit(
   name: string,
   signal: AbortSignal,
   target?: AnalysisTarget,
+  heightCm?: number,
 ) {
   const file = await (await fetch(uri, { signal })).blob();
   const video = Boolean(target);
@@ -26,6 +27,7 @@ async function submit(
     name,
     process.env.EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_URL,
     target,
+    heightCm,
   );
   let response: Response;
   try {
@@ -76,9 +78,10 @@ export async function prepareWallVideoFrame(
 export async function analyzeClimbSight(
   video: VideoInput,
   signal: AbortSignal,
+  heightCm?: number,
 ) {
   if (!video.uri) throw new Error("Choose a local video.");
   return parseClimbSightReport(
-    await submit(video.uri, video.name, signal, "climbsight"),
+    await submit(video.uri, video.name, signal, "climbsight", heightCm),
   );
 }

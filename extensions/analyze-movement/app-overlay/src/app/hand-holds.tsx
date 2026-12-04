@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import {
   Button,
   Card,
+  Field,
   Header,
   Screen,
   Section,
@@ -50,6 +51,11 @@ export default function HandHoldReview() {
   const [climbSight, setClimbSight] = useState<ClimbSightReport | null>(null);
   const [climbSightError, setClimbSightError] = useState("");
   const [runningClimbSight, setRunningClimbSight] = useState(false);
+  const [heightInput, setHeightInput] = useState("");
+  const [weightInput, setWeightInput] = useState("");
+  const heightCm = Number(heightInput.trim().replace(",", "."));
+  const weight = Number(weightInput.trim().replace(",", "."));
+  const weightKg = Number.isFinite(weight) && weight > 0 ? weight : undefined;
   const [cursor, setCursor] = useState(0);
   const [seekRequest, setSeekRequest] = useState<{ seconds: number }>();
   const [text, setText] = useState("");
@@ -185,12 +191,19 @@ export default function HandHoldReview() {
 
   const runClimbSight = async () => {
     if (request.current || !video) return;
+    const height = heightInput.trim() ? heightCm : undefined;
+    if (height !== undefined && !(height >= 80 && height <= 250)) {
+      setClimbSightError(
+        "Enter a height between 80 and 250 cm, or leave it blank.",
+      );
+      return;
+    }
     const controller = new AbortController();
     request.current = controller;
     setRunningClimbSight(true);
     setClimbSightError("");
     try {
-      const result = await analyzeClimbSight(video, controller.signal);
+      const result = await analyzeClimbSight(video, controller.signal, height);
       if (!controller.signal.aborted) setClimbSight(result);
     } catch (cause) {
       if (!controller.signal.aborted)
@@ -218,7 +231,7 @@ export default function HandHoldReview() {
       routeName: sameVideo?.routeName.trim() || "Untitled climb",
       grade: sameVideo?.grade.trim() || state.profile.typicalGrade,
       climbType: "Bouldering",
-      cameraVitals: sameVideo?.cameraVitals ?? false,
+      cameraVitals: false,
       video,
     });
     router.push("/processing");
@@ -280,7 +293,7 @@ export default function HandHoldReview() {
   return (
     <Screen>
       <Header
-        title="Tracked hand holds"
+        title="Climb Analysis"
         subtitle="Review limb movements and tracked handholds on the same climb."
       />
       <Button
@@ -294,6 +307,30 @@ export default function HandHoldReview() {
         <Card>
           <Section title="Movement analysis" />
           <Text style={ui.small}>Selected video: {video.name}</Text>
+          <View style={ui.row}>
+            <View style={{ flex: 1 }}>
+              <Field
+                label="Height (cm)"
+                value={heightInput}
+                onChange={setHeightInput}
+                placeholder="Optional"
+                maxLength={7}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Field
+                label="Weight (kg)"
+                value={weightInput}
+                onChange={setWeightInput}
+                placeholder="Optional"
+                maxLength={7}
+              />
+            </View>
+          </View>
+          <Text style={ui.small}>
+            Height scales distances and speeds. Weight is used for the calorie
+            estimate.
+          </Text>
           <Button
             label={
               runningClimbSight
@@ -359,6 +396,7 @@ export default function HandHoldReview() {
           <ClimbSightFeedback
             report={climbSight}
             handContacts={playbackReady ? report?.events.length : undefined}
+            weightKg={weightKg}
             cursor={cursor}
             onSeek={seekTo}
           />
@@ -370,6 +408,7 @@ export default function HandHoldReview() {
             key={frameReference?.wall.id ?? "wall-photo"}
             initialReference={frameReference}
             onConfirm={configureRoute}
+            onDemo={() => configureRoute({ kind: "demo" })}
           />
         )}
         {!manual && route && (

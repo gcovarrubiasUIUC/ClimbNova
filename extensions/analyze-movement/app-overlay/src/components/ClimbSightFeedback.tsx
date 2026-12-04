@@ -6,16 +6,19 @@ import {
   type ClimbSightReport,
 } from "../services/videoAnalysis/climbSight";
 import { MovementTimeline } from "./MovementTimeline";
+import { MovementAnalysisDetails } from "./MovementAnalysisDetails";
 import { Button, Section } from "./Primitives";
 
 export function ClimbSightFeedback({
   report,
   handContacts,
+  weightKg,
   cursor,
   onSeek,
 }: {
   report: ClimbSightReport;
   handContacts?: number;
+  weightKg?: number;
   cursor: number;
   onSeek: (time: number) => void;
 }) {
@@ -25,6 +28,7 @@ export function ClimbSightFeedback({
     move.limb.endsWith("hand"),
   ).length;
   const visible = expanded ? report.moves : report.moves.slice(0, 10);
+  const height = report.details?.heightM;
   return (
     <>
       <Section title="Movement report" />
@@ -46,6 +50,14 @@ export function ClimbSightFeedback({
           {warning}
         </Text>
       ))}
+      <MovementAnalysisDetails
+        details={report.details}
+        duration={report.durationSec}
+        weightKg={weightKg}
+        cursor={cursor}
+        onSeek={onSeek}
+      />
+      <Section title="Movement timeline" />
       {visible.length ? (
         <MovementTimeline
           movements={visible.map((move) => ({
@@ -54,6 +66,10 @@ export function ClimbSightFeedback({
             tSec: move.startSec,
             endSec: move.endSec,
             label: climbSightLimbLabel(move.limb),
+            detail:
+              move.meanSpeed === undefined
+                ? undefined
+                : `${(move.meanSpeed * (height ?? 1)).toFixed(2)} ${height ? "m/s" : "body heights/s"} avg`,
           }))}
           marker={cursor}
           onSelect={onSeek}

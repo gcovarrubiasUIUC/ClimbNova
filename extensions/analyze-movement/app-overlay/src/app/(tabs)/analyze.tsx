@@ -5,17 +5,14 @@ import { useApp } from "../../providers/AppProvider";
 import { usePremium } from "../../hooks/usePremium";
 import { selectVideo, youtubeVideo } from "../../services/media";
 import { VideoInput } from "../../types";
-import { features } from "../../config/features";
 import {
   Screen,
   Header,
   Card,
   Button,
   Field,
-  ToggleRow,
   Section,
   Icon,
-  DemoNotice,
 } from "../../components/Primitives";
 import { VideoPreview } from "../../components/VideoPreview";
 import { useTheme } from "../../providers/ThemeProvider";
@@ -40,9 +37,6 @@ export default function Analyze() {
     state.draft?.grade ?? state.profile.typicalGrade,
   );
   const [step, setStep] = useState(0);
-  const [vitals, setVitals] = useState<boolean>(
-    state.draft?.cameraVitals ?? features.cameraVitals,
-  );
   const [checks, setChecks] = useState<boolean[]>([false, false, false, false]);
   useEffect(() => {
     if (video)
@@ -50,10 +44,10 @@ export default function Analyze() {
         routeName: route,
         grade,
         climbType: "Bouldering",
-        cameraVitals: vitals,
+        cameraVitals: false,
         video,
       });
-  }, [video, route, grade, vitals, setDraft]);
+  }, [video, route, grade, setDraft]);
   const pick = async (record: boolean) => {
     setBusy(true);
     try {
@@ -63,7 +57,7 @@ export default function Analyze() {
           routeName: route,
           grade,
           climbType: "Bouldering",
-          cameraVitals: vitals,
+          cameraVitals: false,
           video: v,
         });
         router.push({ pathname: "/hand-holds", params: { useDraft: "1" } });
@@ -97,7 +91,7 @@ export default function Analyze() {
       routeName: route.trim() || "Untitled climb",
       grade: grade.trim() || "Ungraded",
       climbType: "Bouldering",
-      cameraVitals: vitals,
+      cameraVitals: false,
       video,
     });
     router.push("/processing");
@@ -107,11 +101,6 @@ export default function Analyze() {
       <Header
         title="Analyze a boulder"
         subtitle="Your next insight starts with a video."
-      />
-      <Button
-        label="Review tracked hand holds"
-        variant="secondary"
-        onPress={() => router.push("/hand-holds")}
       />
       {focusMode && <VisualSteps step={step} onSelect={setStep} />}
       {(!focusMode || step === 0) && (
@@ -216,12 +205,6 @@ export default function Analyze() {
           />
           <Section title="Data sources" />
           <Card>
-            <ToggleRow
-              title="Estimated camera vitals"
-              subtitle="Heart rate + respiratory rate · simulated"
-              value={vitals}
-              onChange={setVitals}
-            />
             <Button
               label="Open Apple Watch workout"
               variant="secondary"
@@ -261,9 +244,7 @@ export default function Analyze() {
             {route || "Untitled boulder"} · {grade}
           </Text>
           <Text style={ui.body}>{video?.name}</Text>
-          <Text style={ui.body}>
-            Bouldering · Camera vitals {vitals ? "on (simulated)" : "off"}
-          </Text>
+          <Text style={ui.body}>Bouldering · Simulated report</Text>
           <Text style={ui.small}>
             {checks.filter(Boolean).length} / 4 setup checks complete. Review
             your camera position before recording.
@@ -286,7 +267,6 @@ export default function Analyze() {
       )}
       {(!focusMode || step === 2) && (
         <>
-          <DemoNotice />
           <Text style={ui.small}>
             {premium.isPro
               ? "Unlimited demo analyses"

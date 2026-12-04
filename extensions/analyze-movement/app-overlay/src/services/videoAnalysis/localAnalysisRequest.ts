@@ -6,10 +6,13 @@ export function analysisRequest(
   name: string,
   base = "",
   target?: AnalysisTarget,
+  heightCm?: number,
 ) {
   const query = new URLSearchParams({ name });
   const route = typeof target === "object" ? target : undefined;
   if (target === "video-frame") query.set("from", "video");
+  if (target === "climbsight" && heightCm !== undefined)
+    query.set("heightCm", String(heightCm));
   if (route?.kind === "demo") query.set("route", "route-04");
   if (route?.kind === "custom") {
     query.set("route", "custom");

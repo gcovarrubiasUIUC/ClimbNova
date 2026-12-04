@@ -10,6 +10,7 @@ export interface HandHoldMarker {
   tSec: number;
   endSec: number;
   label: string;
+  detail?: string;
 }
 
 export function MovementTimeline({
@@ -85,6 +86,7 @@ export function MovementTimeline({
                     ? "estimated limb movement"
                     : "predicted hand hold"
                   : "simulated movement"}
+                {measured && move.detail ? ` · ${move.detail}` : ""}
               </Text>
             </View>
             <Icon

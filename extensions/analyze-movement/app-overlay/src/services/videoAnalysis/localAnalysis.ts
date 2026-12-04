@@ -14,6 +14,7 @@ async function submit(
   name: string,
   signal: AbortSignal,
   target?: AnalysisTarget,
+  heightCm?: number,
 ) {
   const address = process.env.EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_URL;
   if (!address) {
@@ -21,7 +22,7 @@ async function submit(
       "The phone needs the ClimbNova analyzer address. Use the web preview for the local demo.",
     );
   }
-  const { url, headers } = analysisRequest(name, address, target);
+  const { url, headers } = analysisRequest(name, address, target, heightCm);
   const task = FileSystem.createUploadTask(url, uri, {
     httpMethod: "POST",
     uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
@@ -74,9 +75,10 @@ export async function prepareWallVideoFrame(
 export async function analyzeClimbSight(
   video: VideoInput,
   signal: AbortSignal,
+  heightCm?: number,
 ) {
   if (!video.uri) throw new Error("Choose a local video.");
   return parseClimbSightReport(
-    await submit(video.uri, video.name, signal, "climbsight"),
+    await submit(video.uri, video.name, signal, "climbsight", heightCm),
   );
 }

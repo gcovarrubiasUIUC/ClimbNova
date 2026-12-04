@@ -139,6 +139,10 @@ function createAnalysisApi({ python, modelRoot, analyzerRoot = modelRoot, host, 
     }
     const isReference = url.pathname === "/api/hand-holds/reference";
     const isClimbSight = url.pathname === "/api/climbsight";
+    const heightCm = isClimbSight ? url.searchParams.get("heightCm") : null;
+    if (heightCm !== null && (!/^\d+(?:\.\d+)?$/.test(heightCm) || Number(heightCm) < 80 || Number(heightCm) > 250)) {
+      return send(res, 400, { error: "Enter a height between 80 and 250 cm." });
+    }
     const fromVideo = isReference && url.searchParams.get("from") === "video";
     const isPhoto = isReference && !fromVideo;
     const supported = isPhoto ? photoTypes : videoTypes;
@@ -198,6 +202,7 @@ function createAnalysisApi({ python, modelRoot, analyzerRoot = modelRoot, host, 
         await runAnalyzer(python, [
           paths.climbsight, "--video", input, `--name=${name}`, "--model", paths.pose,
           "--engine", paths.climbsightEngine, "--output", output,
+          ...(heightCm === null ? [] : ["--height-cm", heightCm]),
         ], res, temp, 600000, {
           PYTHONPATH: [existsSync(paths.climbsightLibraries) ? paths.climbsightLibraries : null, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter),
           PYTHONDONTWRITEBYTECODE: "1",

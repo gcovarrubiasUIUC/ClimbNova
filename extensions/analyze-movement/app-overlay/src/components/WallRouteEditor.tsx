@@ -54,9 +54,11 @@ const doubleTapMs = 450;
 
 export function WallRouteEditor({
   onConfirm,
+  onDemo,
   initialReference,
 }: {
   onConfirm: (route: CustomRoute) => void;
+  onDemo: () => void;
   initialReference?: { wall: WallReference; name: string };
 }) {
   const { colors, ui } = useTheme();
@@ -579,6 +581,13 @@ export function WallRouteEditor({
           {error}
         </Text>
       ) : null}
+      <Button
+        label="Use the Route 4 demo"
+        variant="ghost"
+        compact
+        disabled={busy}
+        onPress={onDemo}
+      />
     </>
   );
 }

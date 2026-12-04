@@ -29,9 +29,10 @@ Open the `http://127.0.0.1:…` address printed in the terminal. The server runs
 ## Try one clip
 
 1. Go to **Analyze → Choose from library** and select a climb up to five minutes. The analysis page carries the selected video forward.
-2. Click **Analyze movement** for estimated hand and foot movements, tracking quality, and a timeline that seeks to each movement.
+2. On **Climb Analysis**, enter your height and weight if available, then click **Analyze movement**. The report shows estimated hand and foot movements, tracking quality, and a timeline that seeks to each movement. Open the detail tabs for the centre-of-mass trajectory, movement speed, relative movement intensity, and joint angle ranges. Entering height enables distance and speed estimates in metres and metres per second.
 3. To analyze specific holds, upload a wall photo or click **Mark holds on a video frame**. Set the four start contacts and the finish, then confirm the route. The same video is also used for wall tracking. Use **Review finish** to check a finish the model did not confirm.
-4. **Generate simulated report** opens the original demo results for the same clip. These scores and camera vitals are simulated.
+4. Open **Calories** for a rough range based on your weight and the full video duration, including pauses. The calculation uses [adult climbing activity reference values](https://pacompendium.com/sports/).
+5. **Generate simulated report** opens the demo for the same clip. Its movement scores are simulated. The report marks Apple Watch heart-rate data as unavailable and respiratory rate as unrecorded.
 
 Movement counts describe relocations between resting positions. Wall tracking describes hand-contact intervals at selected holds. These counts can differ for the same climb. The real reports are estimates from the clip and can miss occluded limbs.
 
