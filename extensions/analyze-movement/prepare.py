@@ -9,17 +9,16 @@ import tempfile
 import zipfile
 
 
-BASE_REVISION = "10080d4e337c3040d6387a23c2d549c9c30d63de"
 EXTENSION = Path(__file__).resolve().parent
 
 
 def prepare(repository, revision, output, pose_model):
     if output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
-    if not pose_model.is_file():
+    if pose_model is not None and not pose_model.is_file():
         raise ValueError(f"Could not find the MediaPipe pose model: {pose_model}")
     archive = subprocess.run(
-        ["git", "archive", "--format=zip", revision], cwd=repository,
+        ["git", "archive", "--format=zip", revision, "--", ".", ":(exclude)extensions"], cwd=repository,
         check=True, capture_output=True,
     ).stdout
 
@@ -33,19 +32,20 @@ def prepare(repository, revision, output, pose_model):
         shutil.copytree(EXTENSION / "backend", backend)
         model_directory = backend / ".local"
         model_directory.mkdir()
-        shutil.copy2(pose_model, model_directory / "pose_landmarker_full.task")
+        if pose_model is not None:
+            shutil.copy2(pose_model, model_directory / "pose_landmarker_full.task")
         staged.rename(output)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--pose-model", type=Path, required=True)
+    parser.add_argument("--pose-model", type=Path, help="Local .task file for running inference; optional for UI testing.")
     parser.add_argument("--repository", type=Path, default=EXTENSION.parents[1])
-    parser.add_argument("--base", default=BASE_REVISION)
+    parser.add_argument("--base", default="HEAD")
     args = parser.parse_args()
     try:
-        prepare(args.repository.resolve(), args.base, args.output.resolve(), args.pose_model.resolve())
+        prepare(args.repository.resolve(), args.base, args.output.resolve(), args.pose_model.resolve() if args.pose_model else None)
     except subprocess.CalledProcessError as error:
         parser.exit(1, "Could not export the ClimbNova base commit. Use a Git clone that contains it.\n" + error.stderr.decode(errors="replace"))
     except (OSError, ValueError) as error:

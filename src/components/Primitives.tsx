@@ -27,7 +27,7 @@ export function Icon({
 }) {
   const { colors } = useTheme();
   color = color ?? colors.muted;
-  return <Ionicons name={name} color={color} size={size} />;
+  return <Ionicons name={name} style={{ color }} size={size} />;
 }
 export function Screen({ children }: { children: React.ReactNode }) {
   const { ui } = useTheme();

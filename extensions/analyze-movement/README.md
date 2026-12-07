@@ -1,6 +1,36 @@
 # Analyze movement
 
-This extension adds a local video-analysis workflow to ClimbNova. It prepares an independent preview from the original app revision. The repository's existing app files remain available for the original demo and Apple Watch workflows.
+This extension adds a local video-analysis workflow to ClimbNova. It prepares an independent preview from the checked-out app revision. The repository's existing app files remain available for the original demo and Apple Watch workflows.
+
+## Test on iPhone with Expo Go
+
+Use the current iPhone Expo Go (SDK 58), Node.js 24, Git and Python 3.12 on your computer. From the repository root in PowerShell, create a fresh preview. An older generated preview retains its original SDK.
+
+```powershell
+git pull --ff-only
+py -3.12 .\extensions\analyze-movement\prepare.py --output ..\ClimbNova-phone-sdk58
+Set-Location ..\ClimbNova-phone-sdk58
+npm.cmd ci
+npx.cmd expo start --go --clear
+```
+
+Use the same Wi-Fi network and sign in to the same Expo account in the CLI (`npx.cmd expo login`) and Expo Go. Scan the QR code with the iPhone Camera. This starts the mobile UI and enables video selection. Live Apple Watch capture requires the separate signed native build.
+
+**To run actual motion tracking**, stop Metro with Ctrl+C. From that same generated folder, set up the analyzer once:
+
+```powershell
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r .\climbing\requirements.txt
+Invoke-WebRequest -Uri 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task' -OutFile .\climbing\.local\pose_landmarker_full.task
+```
+
+Run `ipconfig` to find your computer’s Wi-Fi IPv4 address. Replace the example address below with yours. This command starts the analyzer and Expo Go server together with a temporary access token. Use it on a trusted private network, and allow Node through Windows Firewall on that network if prompted.
+
+```powershell
+node .\climbing\desktop-preview\serve.cjs --phone 192.168.1.50
+```
+
+Scan the new QR code. Select **Analyze → Choose from library**, pick a short local clip, then tap **Analyze movement**. Keep the laptop and terminal running while the phone uploads the clip and waits for the report. The server accepts one video at a time, up to 150 MiB and five minutes for ClimbSight. For hold-specific analysis, mark your own wall reference. The bundled example route’s reference photo and route file are absent from this checkout.
 
 ## Run the preview on Windows
 
@@ -24,7 +54,7 @@ $env:CLIMBNOVA_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
 node .\climbing\desktop-preview\serve.cjs
 ```
 
-Open the `http://127.0.0.1:…` address printed in the terminal. The server runs on your computer and reads your videos locally. If preparation reports a missing base commit in a shallow clone, fetch the full history before retrying.
+Open the `http://127.0.0.1:…` address printed in the terminal. The server runs on your computer and reads your videos locally. The default base is the current Git commit (HEAD). Re-run preparation into a new folder after pulling updates.
 
 ## Try one clip
 

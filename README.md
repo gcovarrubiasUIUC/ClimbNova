@@ -1,6 +1,10 @@
 # ClimbNova
 
-A climbing and bouldering app built with React Native, Expo SDK 57, Expo Router, and TypeScript. The native iPhone and Apple Watch apps support **live heart-rate tracking** for indoor climbing. Video analysis uses synthetic demo data. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
+A climbing and bouldering app built with React Native, Expo SDK 58, Expo Router, and TypeScript. The native iPhone and Apple Watch apps support **live heart-rate tracking** for indoor climbing. Video analysis uses synthetic demo data. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
+
+## Test the movement version on iPhone
+
+The root app opens the video demo. For the team’s **Analyze movement** screen in Expo Go, generate the movement preview from the current checkout. The [iPhone setup guide](extensions/analyze-movement/README.md#test-on-iphone-with-expo-go) covers scanning the QR code and running inference on your computer.
 
 ## Start a live Apple Watch workout
 
@@ -8,14 +12,14 @@ Install the signed phone and watch apps, then open **Home → Apple Watch workou
 
 ## Run the video demo in VS Code and on iPhone
 
-1. Install Node.js (LTS), Git, VS Code, and Expo Go on your iPhone with SDK 57 support.
+1. Install Node.js (LTS), Git, VS Code, and Expo Go on your iPhone with SDK 58 support.
 2. Clone `https://github.com/gcovarrubiasUIUC/ClimbNova.git` if you have not already. Open the **ClimbNova** folder in VS Code.
 3. If you already cloned the skeleton, commit or stash any personal edits first, then use VS Code **Terminal → New Terminal**:
 
    ```sh
    git pull
-   npm install
-   npx expo start --clear
+   npm ci
+   npx expo start --go --clear
    ```
 
 4. Keep your computer and iPhone on the same Wi-Fi network. Scan the terminal QR code with the iPhone Camera app and tap **Open in Expo Go**. Keep the terminal running. Allow local network access if iOS asks.
@@ -69,7 +73,7 @@ npm run format
 npx expo export --platform ios --platform web
 ```
 
-Install future packages with `npx expo install package-name` so Expo resolves SDK-compatible versions. Keep SDK 57 until you deliberately upgrade the Expo Go environment too.
+Install future packages with `npx expo install package-name` so Expo resolves SDK-compatible versions. Keep SDK 58 until you deliberately upgrade the Expo Go environment too.
 
 ## Local data
 

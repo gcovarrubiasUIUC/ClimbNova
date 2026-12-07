@@ -1,18 +1,33 @@
 const { spawn } = require("node:child_process");
-const { createReadStream, statSync } = require("node:fs");
+const { createReadStream, existsSync, statSync } = require("node:fs");
+const { randomBytes } = require("node:crypto");
+const { isIPv4 } = require("node:net");
 const { createServer } = require("node:http");
 const path = require("node:path");
 const { createAnalysisApi } = require("./analysis-api.cjs");
 
 const root = path.resolve(process.env.CLIMBNOVA_WEB_DIR || path.join(__dirname, "web"));
 const index = path.join(root, "index.html");
-const modelRoot = path.resolve(process.env.CLIMBNOVA_MODEL_DIR || path.join(__dirname, "..", "climbing"));
-const host = process.env.CLIMBNOVA_HOST || "127.0.0.1";
+const phoneIndex = process.argv.indexOf("--phone");
+const phone = phoneIndex !== -1;
+const host = phone ? process.argv[phoneIndex + 1] : process.env.CLIMBNOVA_HOST || "127.0.0.1";
+if (phone && (!isIPv4(host) || host === "0.0.0.0")) {
+  throw new Error("After --phone, enter the Wi-Fi IPv4 address of this computer (see ipconfig on Windows).");
+}
+const previewRoot = path.resolve(__dirname, "../..");
+const defaultModelRoot = phone ? path.join(__dirname, "..") : path.join(__dirname, "..", "climbing");
+const modelRoot = path.resolve(process.env.CLIMBNOVA_MODEL_DIR || defaultModelRoot);
+const venvPython = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
+const python = process.env.CLIMBNOVA_PYTHON || (phone ? path.join(previewRoot, venvPython) : path.join(__dirname, "python", "python.exe"));
+if (phone && (!existsSync(python) || !existsSync(path.join(modelRoot, ".local", "pose_landmarker_full.task")))) {
+  throw new Error("Install the movement preview's Python environment and pose model first. See the movement setup guide.");
+}
+const expoCli = phone ? require.resolve("expo/bin/cli", { paths: [previewRoot] }) : null;
+const token = phone ? randomBytes(32).toString("hex") : process.env.CLIMBNOVA_ANALYSIS_TOKEN;
 const port = Number(process.env.CLIMBNOVA_PORT || 0);
 const analyze = createAnalysisApi({
-  python: process.env.CLIMBNOVA_PYTHON || path.join(__dirname, "python", "python.exe"),
-  modelRoot, analyzerRoot: process.env.CLIMBNOVA_ANALYZER_DIR, host, origin: process.env.CLIMBNOVA_WEB_ORIGIN,
-  token: process.env.CLIMBNOVA_ANALYSIS_TOKEN,
+  python, modelRoot, analyzerRoot: process.env.CLIMBNOVA_ANALYZER_DIR,
+  host, origin: process.env.CLIMBNOVA_WEB_ORIGIN, token,
 });
 const mime = {
   ".css": "text/css",
@@ -78,6 +93,20 @@ server.on("error", (error) => {
 
 server.listen(port, host, async () => {
   const url = `http://${host}:${server.address().port}`;
+  if (phone) {
+    console.log("Movement analyzer listening at " + url);
+    const metro = spawn(process.execPath, [expoCli, "start", "--go", "--lan", "--clear"], {
+      cwd: previewRoot, stdio: "inherit",
+      env: { ...process.env, REACT_NATIVE_PACKAGER_HOSTNAME: host,
+        EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_URL: url, EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_TOKEN: token },
+    });
+    const shutdown = () => { metro.kill(); server.closeAllConnections(); server.close(); };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+    metro.once("error", error => { console.error(error.message); process.exitCode = 1; shutdown(); });
+    metro.once("exit", code => { process.exitCode = code ?? 0; server.closeAllConnections(); server.close(); });
+    return;
+  }
   if (process.argv.includes("--check")) {
     try {
       const route = await fetch(url + "/analyze");

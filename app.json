@@ -27,7 +27,8 @@
           "microphonePermission": "Record audio with your climbing video."
         }
       ],
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      "expo-font"
     ],
     "scheme": "climbnova",
     "web": {

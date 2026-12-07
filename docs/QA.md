@@ -25,7 +25,7 @@ The browser checks exercised the frontend and local metadata persistence. They d
 
 ## Check on your iPhone
 
-1. Run `npm install`, then `npx expo start --clear`. Open it in SDK 57 Expo Go.
+1. Run `npm install`, then `npx expo start --clear`. Open it in SDK 58 Expo Go.
 2. Complete or skip onboarding; close and reopen to confirm it stays complete.
 3. Choose a video from the photo library, preview it, and scrub. Run a demo analysis and tap movement rows to seek.
 4. Record a video using the native camera, including microphone permission. Cancel once, then record a short clip.

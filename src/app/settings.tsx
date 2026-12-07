@@ -144,7 +144,7 @@ export default function Settings() {
         onPress={() =>
           Alert.alert(
             "ClimbNova · frontend prototype",
-            "Built for bouldering exploration. Expo SDK 57. All analysis, physiological estimates, and premium purchases are simulated.",
+            "Built for bouldering exploration. Expo SDK 58. Demo sessions use simulated analysis and purchases.",
           )
         }
       />
