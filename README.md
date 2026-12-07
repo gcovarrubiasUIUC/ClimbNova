@@ -1,10 +1,19 @@
 # ClimbNova
 
-A climbing and bouldering app built with React Native, Expo SDK 58, Expo Router, and TypeScript. The native iPhone and Apple Watch apps support **live heart-rate tracking** for indoor climbing. Video analysis uses synthetic demo data. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
+A climbing and bouldering app built with React Native, Expo SDK 58, Expo Router, and TypeScript. The native iPhone and Apple Watch apps support **live heart-rate tracking** for indoor climbing. Local videos can be analyzed by the ClimbSight pose model running on your computer. A separate Python API imports real Apple Watch heart-rate exports, stores sessions locally in SQLite, and calculates the SE 498 Assignment 2 features. See the [heart-rate backend setup and example](backend/README.md).
 
 ## Test the movement version on iPhone
 
-The root app opens the video demo. For the team’s **Analyze movement** screen in Expo Go, generate the movement preview from the current checkout. The [iPhone setup guide](extensions/analyze-movement/README.md#test-on-iphone-with-expo-go) covers scanning the QR code and running inference on your computer.
+From the repository folder in Windows PowerShell, run each command after the previous one succeeds.
+
+```powershell
+git pull --ff-only
+npm.cmd ci
+npm.cmd run movement:setup
+npm.cmd run movement:phone
+```
+
+Scan the QR code with your iPhone on the same Wi-Fi, then use **Analyze → Choose from library → Analyze movement**. The report shows moves, path efficiency when tracking supports it, and timestamps to check against your clip. The [iPhone setup guide](extensions/analyze-movement/README.md#test-on-iphone-with-expo-go) includes the Windows Python install command and Wi-Fi troubleshooting.
 
 ## Start a live Apple Watch workout
 
@@ -23,8 +32,8 @@ Install the signed phone and watch apps, then open **Home → Apple Watch workou
    ```
 
 4. Keep your computer and iPhone on the same Wi-Fi network. Scan the terminal QR code with the iPhone Camera app and tap **Open in Expo Go**. Keep the terminal running. Allow local network access if iOS asks.
-5. Follow or skip onboarding. Open **Analyze → Try a sample climb → Analyze Climb** to see the complete demo workflow.
-6. To test a real local video, choose **Choose from library** or **Record**. Permission prompts appear only when needed. The video preview is real; all analysis remains simulated.
+5. Follow or skip onboarding. Open **Analyze → Try a sample climb → Generate simulated report** to see the complete demo workflow.
+6. For real local videos, use the movement startup commands above. Choose **Choose from library** or **Record**, then tap **Analyze movement**.
 
 Regular startup is `npx expo start`. To stop, press **Ctrl+C**. If a network blocks LAN access, try `npx expo start --tunnel` and follow Expo's tunnel dependency prompt. A tunnel shares the development server; it is optional.
 
@@ -42,7 +51,7 @@ Regular startup is `npx expo start`. To stop, press **Ctrl+C**. If a network blo
 - A mock paywall. **Subscribe activates a local flag only. No payment, real trial, or automatic renewal occurs.**
 - Native share for a demo summary and Pro-gated JSON export. Export excludes local video paths.
 
-Estimated heart and respiratory rate values are synthetic and display signal quality. Efficiency scores and movement classifications are placeholders, not validated measures of climbing skill or effort.
+Estimated heart and respiratory rate values are synthetic and display signal quality. Demo efficiency scores and demo movement classifications are placeholders, not validated measures of climbing skill or effort.
 
 ## Source map
 

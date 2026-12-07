@@ -36,6 +36,7 @@ export type ClimbSightReport = {
   videoName: string;
   durationSec: number;
   poseCoverage: number;
+  pathEfficiency: number | null;
   quality: "good" | "fair" | "poor";
   warnings: string[];
   moves: { limb: Limb; startSec: number; endSec: number; meanSpeed?: number }[];
@@ -144,6 +145,10 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
     (value.quality !== "good" &&
       value.quality !== "fair" &&
       value.quality !== "poor") ||
+    (value.pathEfficiency != null &&
+      (!isNumber(value.pathEfficiency) ||
+        value.pathEfficiency < 0 ||
+        value.pathEfficiency > 1)) ||
     !Array.isArray(value.warnings) ||
     !value.warnings.every((warning) => typeof warning === "string") ||
     !Array.isArray(value.moves) ||
@@ -180,6 +185,7 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
     videoName: value.videoName,
     durationSec,
     poseCoverage: value.poseCoverage,
+    pathEfficiency: value.pathEfficiency ?? null,
     quality: value.quality,
     warnings: value.warnings,
     moves,

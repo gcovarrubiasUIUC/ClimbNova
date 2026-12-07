@@ -19,7 +19,7 @@ async function submit(
   const address = process.env.EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_URL;
   if (!address) {
     throw new Error(
-      "The phone needs the ClimbNova analyzer address. Use the web preview for the local demo.",
+      "On your computer, run npm run movement:phone from the ClimbNova folder, then scan its QR code in Expo Go.",
     );
   }
   const { url, headers } = analysisRequest(name, address, target, heightCm);

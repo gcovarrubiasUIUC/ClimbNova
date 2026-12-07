@@ -4,18 +4,17 @@ import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
 import { usePremium } from "../../hooks/usePremium";
 import { selectVideo, youtubeVideo } from "../../services/media";
-import { VideoInput } from "../../types";
 import { features } from "../../config/features";
+import { VideoInput } from "../../types";
 import {
   Screen,
   Header,
   Card,
   Button,
   Field,
-  ToggleRow,
   Section,
+  ToggleRow,
   Icon,
-  DemoNotice,
 } from "../../components/Primitives";
 import { VideoPreview } from "../../components/VideoPreview";
 import { useTheme } from "../../providers/ThemeProvider";
@@ -40,7 +39,7 @@ export default function Analyze() {
     state.draft?.grade ?? state.profile.typicalGrade,
   );
   const [step, setStep] = useState(0);
-  const [vitals, setVitals] = useState<boolean>(
+  const [vitals, setVitals] = useState(
     state.draft?.cameraVitals ?? features.cameraVitals,
   );
   const [checks, setChecks] = useState<boolean[]>([false, false, false, false]);
@@ -50,7 +49,7 @@ export default function Analyze() {
         routeName: route,
         grade,
         climbType: "Bouldering",
-        cameraVitals: vitals,
+        cameraVitals: video.kind !== "local" && vitals,
         video,
       });
   }, [video, route, grade, vitals, setDraft]);
@@ -61,6 +60,14 @@ export default function Analyze() {
       if (v) {
         setVideo(v);
         setCursor(0);
+        setDraft({
+          routeName: route,
+          grade,
+          climbType: "Bouldering",
+          cameraVitals: false,
+          video: v,
+        });
+        router.push({ pathname: "/hand-holds", params: { useDraft: "1" } });
       }
     } catch (e) {
       Alert.alert(
@@ -76,15 +83,19 @@ export default function Analyze() {
     }
   };
   const start = () => {
-    if (!premium.canAnalyze) {
-      router.push("/paywall");
-      return;
-    }
     if (!video) {
       Alert.alert(
         "Add a video",
         "Select, record, link, or use a sample video first.",
       );
+      return;
+    }
+    if (video.kind === "local") {
+      router.push({ pathname: "/hand-holds", params: { useDraft: "1" } });
+      return;
+    }
+    if (!premium.canAnalyze) {
+      router.push("/paywall");
       return;
     }
     setDraft({
@@ -102,7 +113,6 @@ export default function Analyze() {
         title="Analyze a boulder"
         subtitle="Your next insight starts with a video."
       />
-      <DemoNotice />
       {focusMode && <VisualSteps step={step} onSelect={setStep} />}
       {(!focusMode || step === 0) && (
         <>
@@ -112,7 +122,7 @@ export default function Analyze() {
               <Icon name="videocam-outline" color={colors.blue} />
             </View>
             <Text style={ui.body}>
-              Select or record up to 5 minutes. Videos stay on your device.
+              Select or record up to 5 minutes to open video analysis.
             </Text>
             <Button
               label="Choose from library"
@@ -206,12 +216,14 @@ export default function Analyze() {
           />
           <Section title="Data sources" />
           <Card>
-            <ToggleRow
-              title="Estimated camera vitals"
-              subtitle="Heart rate + respiratory rate · simulated"
-              value={vitals}
-              onChange={setVitals}
-            />
+            {video?.kind !== "local" && (
+              <ToggleRow
+                title="Estimated camera vitals"
+                subtitle="Demo heart rate and respiratory rate"
+                value={vitals}
+                onChange={setVitals}
+              />
+            )}
             <Button
               label="Open Apple Watch workout"
               variant="secondary"
@@ -252,7 +264,8 @@ export default function Analyze() {
           </Text>
           <Text style={ui.body}>{video?.name}</Text>
           <Text style={ui.body}>
-            Bouldering · Camera vitals {vitals ? "on (simulated)" : "off"}
+            Bouldering ·{" "}
+            {video?.kind === "local" ? "Movement analysis" : "Simulated report"}
           </Text>
           <Text style={ui.small}>
             {checks.filter(Boolean).length} / 4 setup checks complete. Review
@@ -274,37 +287,48 @@ export default function Analyze() {
           onPress={() => setStep(step - 1)}
         />
       )}
-      {(!focusMode || step === 2) && (
-        <>
-          <Text style={ui.small}>
-            {premium.isPro
-              ? "Unlimited demo analyses"
-              : `${premium.remaining} of 3 free analyses remaining this month`}
-          </Text>
-          <View
-            style={{ height: 4, backgroundColor: colors.line, borderRadius: 3 }}
-          >
+      {(!focusMode || step === 2) &&
+        (video?.kind === "local" ? (
+          <Button
+            label="Open movement analysis"
+            onPress={start}
+            disabled={busy}
+          />
+        ) : (
+          <>
+            <Text style={ui.small}>
+              {premium.isPro
+                ? "Unlimited demo analyses"
+                : `${premium.remaining} of 3 free analyses remaining this month`}
+            </Text>
             <View
               style={{
                 height: 4,
-                backgroundColor: colors.blue,
-                width: `${premium.isPro ? 100 : Math.min(100, (premium.subscription.analysesUsed / 3) * 100)}%`,
+                backgroundColor: colors.line,
                 borderRadius: 3,
               }}
+            >
+              <View
+                style={{
+                  height: 4,
+                  backgroundColor: colors.blue,
+                  width: `${premium.isPro ? 100 : Math.min(100, (premium.subscription.analysesUsed / 3) * 100)}%`,
+                  borderRadius: 3,
+                }}
+              />
+            </View>
+            <Button
+              label={
+                premium.canAnalyze
+                  ? "Generate simulated report"
+                  : "Explore Pro · limit reached"
+              }
+              icon="sparkles-outline"
+              disabled={busy}
+              onPress={start}
             />
-          </View>
-          <Button
-            label={
-              premium.canAnalyze
-                ? "Analyze Climb"
-                : "Explore Pro · limit reached"
-            }
-            icon="sparkles-outline"
-            disabled={busy}
-            onPress={start}
-          />
-        </>
-      )}
+          </>
+        ))}
     </Screen>
   );
 }

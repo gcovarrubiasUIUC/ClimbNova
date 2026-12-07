@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,9 +28,21 @@ def prepare(repository, revision, output, pose_model):
         staged = Path(temporary) / "preview"
         with zipfile.ZipFile(io.BytesIO(archive)) as base:
             base.extractall(staged)
+        # Older base revisions predate the movement UI in src/.
+        for name in (EXTENSION / "shared-ui.txt").read_text(encoding="utf-8").splitlines():
+            destination = staged / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(EXTENSION.parents[1] / name, destination)
         shutil.copytree(EXTENSION / "app-overlay", staged, dirs_exist_ok=True)
         backend = staged / "climbing"
-        shutil.copytree(EXTENSION / "backend", backend)
+        shutil.copytree(EXTENSION / "backend", backend, ignore=shutil.ignore_patterns(".local", ".venv", "__pycache__"))
+        package = staged / "package.json"
+        manifest = json.loads(package.read_text(encoding="utf-8"))
+        manifest["scripts"].update({
+            "movement:setup": "node climbing/desktop-preview/setup.cjs",
+            "movement:phone": "node climbing/desktop-preview/serve.cjs --phone",
+        })
+        package.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         model_directory = backend / ".local"
         model_directory.mkdir()
         if pose_model is not None:

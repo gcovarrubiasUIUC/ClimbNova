@@ -1,6 +1,7 @@
 const { spawn } = require("node:child_process");
 const { createReadStream, existsSync, statSync } = require("node:fs");
 const { randomBytes } = require("node:crypto");
+const { networkInterfaces } = require("node:os");
 const { isIPv4 } = require("node:net");
 const { createServer } = require("node:http");
 const path = require("node:path");
@@ -10,17 +11,32 @@ const root = path.resolve(process.env.CLIMBNOVA_WEB_DIR || path.join(__dirname, 
 const index = path.join(root, "index.html");
 const phoneIndex = process.argv.indexOf("--phone");
 const phone = phoneIndex !== -1;
-const host = phone ? process.argv[phoneIndex + 1] : process.env.CLIMBNOVA_HOST || "127.0.0.1";
-if (phone && (!isIPv4(host) || host === "0.0.0.0")) {
-  throw new Error("After --phone, enter the Wi-Fi IPv4 address of this computer (see ipconfig on Windows).");
+function localAddresses() {
+  try {
+    return [...new Set(Object.values(networkInterfaces()).flat()
+      .filter(entry => entry && entry.family === "IPv4" && !entry.internal)
+      .map(entry => entry.address))];
+  } catch {
+    return [];
+  }
 }
-const previewRoot = path.resolve(__dirname, "../..");
+const explicitAddress = process.argv[phoneIndex + 1];
+const addresses = phone && !explicitAddress ? localAddresses() : [];
+const phoneAddress = explicitAddress || (addresses.length === 1 ? addresses[0] : "");
+const host = phone ? phoneAddress : process.env.CLIMBNOVA_HOST || "127.0.0.1";
+if (phone && (!isIPv4(host) || host === "0.0.0.0")) {
+  console.error("Run ipconfig, find your Wi-Fi IPv4 address, then run npm run movement:phone -- <address>. Available addresses: " + addresses.join(", "));
+  process.exit(1);
+}
+const generated = existsSync(path.resolve(__dirname, "../../app.json"));
+const previewRoot = path.resolve(__dirname, generated ? "../.." : "../../../..");
 const defaultModelRoot = phone ? path.join(__dirname, "..") : path.join(__dirname, "..", "climbing");
 const modelRoot = path.resolve(process.env.CLIMBNOVA_MODEL_DIR || defaultModelRoot);
 const venvPython = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
-const python = process.env.CLIMBNOVA_PYTHON || (phone ? path.join(previewRoot, venvPython) : path.join(__dirname, "python", "python.exe"));
+const python = process.env.CLIMBNOVA_PYTHON || (phone ? path.join(generated ? previewRoot : modelRoot, venvPython) : path.join(__dirname, "python", "python.exe"));
 if (phone && (!existsSync(python) || !existsSync(path.join(modelRoot, ".local", "pose_landmarker_full.task")))) {
-  throw new Error("Install the movement preview's Python environment and pose model first. See the movement setup guide.");
+  console.error("Run npm run movement:setup first, then run npm run movement:phone again.");
+  process.exit(1);
 }
 const expoCli = phone ? require.resolve("expo/bin/cli", { paths: [previewRoot] }) : null;
 const token = phone ? randomBytes(32).toString("hex") : process.env.CLIMBNOVA_ANALYSIS_TOKEN;

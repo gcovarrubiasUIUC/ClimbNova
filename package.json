@@ -42,7 +42,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "format": "prettier --write src app.json package.json tsconfig.json"
+    "format": "prettier --write src app.json package.json tsconfig.json",
+    "movement:setup": "node extensions/analyze-movement/backend/desktop-preview/setup.cjs",
+    "movement:phone": "node extensions/analyze-movement/backend/desktop-preview/serve.cjs --phone"
   },
   "private": true
 }

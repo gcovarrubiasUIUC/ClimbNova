@@ -1,36 +1,27 @@
 # Analyze movement
 
-This extension adds a local video-analysis workflow to ClimbNova. It prepares an independent preview from the checked-out app revision. The repository's existing app files remain available for the original demo and Apple Watch workflows.
+The main ClimbNova app can send a selected video to ClimbSight on your computer. Picking a clip opens the movement screen. Tapping **Analyze movement** uploads it for frame-by-frame pose tracking.
 
 ## Test on iPhone with Expo Go
 
-Use the current iPhone Expo Go (SDK 58), Node.js 24, Git and Python 3.12 on your computer. From the repository root in PowerShell, create a fresh preview. An older generated preview retains its original SDK.
+In PowerShell, open the **ClimbNova Git repository** that contains `package.json`. Stop any previous Expo server with Ctrl+C. Use Node.js 24, Git, and Expo Go with SDK 58 support. Run each command after the preceding one succeeds.
 
 ```powershell
 git pull --ff-only
-py -3.12 .\extensions\analyze-movement\prepare.py --output ..\ClimbNova-phone-sdk58
-Set-Location ..\ClimbNova-phone-sdk58
 npm.cmd ci
-npx.cmd expo start --go --clear
+npm.cmd run movement:setup
+npm.cmd run movement:phone
 ```
 
-Use the same Wi-Fi network and sign in to the same Expo account in the CLI (`npx.cmd expo login`) and Expo Go. Scan the QR code with the iPhone Camera. This starts the mobile UI and enables video selection. Live Apple Watch capture requires the separate signed native build.
+Setup detects a 64-bit Python 3.11 or 3.12 interpreter, installs the analyzer in a dedicated virtual environment, and downloads and verifies the pose model. If setup reports that Python is missing, run `winget install --exact --id Python.Python.3.12`, reopen PowerShell in the repository, then repeat the last two commands. If WinGet is unavailable, use the 64-bit Python 3.12 Windows installer from python.org. The main app runs directly from the repository.
 
-**To run actual motion tracking**, stop Metro with Ctrl+C. From that same generated folder, set up the analyzer once:
+Keep the phone and computer on the same trusted Wi-Fi. If the launcher lists multiple network addresses, find the Wi-Fi adapter’s IPv4 address with `ipconfig` and run `npm.cmd run movement:phone -- 192.168.1.50`, substituting that address. Allow Node through Windows Firewall on your private network if prompted. Scan the new QR code with the iPhone Camera, then choose **Analyze → Choose from library → Analyze movement**. Keep the terminal open. The analyzer accepts one video at a time, up to 150 MiB and five minutes. Apple Watch capture requires the separate signed native app.
 
-```powershell
-py -3.12 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r .\climbing\requirements.txt
-Invoke-WebRequest -Uri 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task' -OutFile .\climbing\.local\pose_landmarker_full.task
-```
+### Reading the report
 
-Run `ipconfig` to find your computer’s Wi-Fi IPv4 address. Replace the example address below with yours. This command starts the analyzer and Expo Go server together with a temporary access token. Use it on a trusted private network, and allow Node through Windows Firewall on that network if prompted.
+The report shows the clip name, estimated hand and foot moves, tracking quality, and a timeline you can tap to check each estimate against the video. Path efficiency compares straight-line displacement from the start to the highest tracked body position with total tracked body travel in the image. For example, a 1.5 m displacement across a 2 m path gives 75%. A traverse, intentional downclimb, or drop after the finish can lower this number. Compare attempts on the same route with similar framing and trim the clip to the climb.
 
-```powershell
-node .\climbing\desktop-preview\serve.cjs --phone 192.168.1.50
-```
-
-Scan the new QR code. Select **Analyze → Choose from library**, pick a short local clip, then tap **Analyze movement**. Keep the laptop and terminal running while the phone uploads the clip and waits for the report. The server accepts one video at a time, up to 150 MiB and five minutes for ClimbSight. For hold-specific analysis, mark your own wall reference. The bundled example route’s reference photo and route file are absent from this checkout.
+The percentage requires a confidently tracked body centre in at least 90% of sampled frames, gaps of at most half a second, and displacement of at least one tenth of a body height. A position jump faster than three body heights per second also suppresses the estimate. Limb tracking has its own quality warnings. Those are prototype display thresholds. Path efficiency describes the geometry of the clip. Technique and physical effort require independent validation. Home and Progress still summarize demo sessions. The sample climb and YouTube preview can generate explicitly simulated reports.
 
 ## Run the preview on Windows
 
@@ -62,7 +53,6 @@ Open the `http://127.0.0.1:…` address printed in the terminal. The server runs
 2. On **Climb Analysis**, enter your height and weight if available, then click **Analyze movement**. The report shows estimated hand and foot movements, tracking quality, and a timeline that seeks to each movement. Open the detail tabs for the centre-of-mass trajectory, movement speed, relative movement intensity, and joint angle ranges. Entering height enables distance and speed estimates in metres and metres per second.
 3. To analyze specific holds, upload a wall photo or click **Mark holds on a video frame**. Set the four start contacts and the finish, then confirm the route. The same video is also used for wall tracking. Use **Review finish** to check a finish the model did not confirm.
 4. Open **Calories** for a rough range based on your weight and the full video duration, including pauses. The calculation uses [adult climbing activity reference values](https://pacompendium.com/sports/).
-5. **Generate simulated report** opens the demo for the same clip. Its movement scores are simulated. The report marks Apple Watch heart-rate data as unavailable and respiratory rate as unrecorded.
 
 Movement counts describe relocations between resting positions. Wall tracking describes hand-contact intervals at selected holds. These counts can differ for the same climb. The real reports are estimates from the clip and can miss occluded limbs.
 

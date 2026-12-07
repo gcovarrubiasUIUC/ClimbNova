@@ -55,3 +55,6 @@ __pycache__/
 .venv/
 health-report-*.json
 *.sqlite3*
+
+# Downloaded motion tracking model
+extensions/analyze-movement/backend/.local/

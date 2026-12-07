@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { Text, View } from "react-native";
 import Slider from "@react-native-community/slider";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
 import { useEvent, useEventListener } from "expo";
 import { VideoInput } from "../types";
 import { useTheme } from "../providers/ThemeProvider";
@@ -13,9 +13,16 @@ interface Props {
   video: VideoInput;
   cursor: number;
   onSeek: (value: number) => void;
+  seekRequest?: { seconds: number };
+  onScrub?: (value: number) => void;
 }
-function LocalPlayer({ video, cursor, onSeek }: Props) {
+function seekLocalVideo(player: VideoPlayer, seconds: number) {
+  player.currentTime = seconds;
+}
+
+function LocalPlayer({ video, cursor, onSeek, seekRequest, onScrub }: Props) {
   const { colors, ui } = useTheme();
+  const appliedSeek = useRef<Props["seekRequest"]>(undefined);
   const player = useVideoPlayer(video.uri || null, (p) => {
     p.timeUpdateEventInterval = 0.25;
   });
@@ -30,9 +37,19 @@ function LocalPlayer({ video, cursor, onSeek }: Props) {
     onSeek(currentTime),
   );
   useEffect(() => {
-    if (Math.abs(player.currentTime - cursor) > 0.6)
+    if (!onScrub && Math.abs(player.currentTime - cursor) > 0.6)
       player.seekBy(cursor - player.currentTime);
-  }, [cursor, player]);
+  }, [cursor, onScrub, player]);
+  useEffect(() => {
+    if (
+      seekRequest &&
+      seekRequest !== appliedSeek.current &&
+      status === "readyToPlay"
+    ) {
+      appliedSeek.current = seekRequest;
+      seekLocalVideo(player, seekRequest.seconds);
+    }
+  }, [player, seekRequest, status]);
   return (
     <View style={{ gap: 10 }}>
       <VideoView
@@ -129,7 +146,7 @@ export function VideoPreview(props: Props) {
           minimumValue={0}
           maximumValue={Math.max(video.durationSec, 1)}
           value={cursor}
-          onValueChange={onSeek}
+          onValueChange={props.onScrub ?? onSeek}
           minimumTrackTintColor={colors.blue}
           maximumTrackTintColor={colors.line}
           thumbTintColor={colors.blue}

@@ -29,7 +29,7 @@ export async function selectVideo(record: boolean): Promise<VideoInput | null> {
   if (asset.duration > 300000)
     throw new Error("Choose a clip up to five minutes for this prototype.");
   const name = asset.fileName || "Recorded climb.mov";
-  // Files stay on device. Future upload must be an explicit, separate service operation.
+  // Keep a playable copy. The movement screen handles the separate analysis request.
   if (Platform.OS === "web")
     return {
       kind: "local",

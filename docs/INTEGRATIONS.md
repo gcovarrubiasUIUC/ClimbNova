@@ -1,10 +1,10 @@
 # Future integration map
 
-The Expo screens use demo data. The [local heart-rate API](../backend/README.md) accepts exported Apple Watch readings and stores measured sessions in SQLite. The typed client is available for native and web callers.
+The Analyze tab uses the local ClimbSight service for recorded and selected clips. Sample and YouTube preview sessions use demo data. The [local heart-rate API](../backend/README.md) accepts exported Apple Watch readings and stores measured sessions in SQLite. The typed client is available for native and web callers.
 
 | Future capability                 | Connection point                          | Expected boundary                                                                                                       |
 | --------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Video-analysis model              | `src/services/videoAnalysis/index.ts`     | `AnalysisInput` → `Promise<Session>`; replace synthetic movement/results generation                                     |
+| Video movement analysis | `src/services/videoAnalysis/localAnalysis.ts` | POST the selected clip to `/api/climbsight` and parse its movement report. See the [setup guide](../extensions/analyze-movement/README.md). |
 | Camera heart rate and respiration | `src/services/cameraVitals/index.ts`      | Return `VitalsSample[]`, each with `tSec`, `heartRateBpm`, `respiratoryRateBrpm`, `signalQuality`                       |
 | AI feedback                       | `src/services/recommendations/index.ts`   | Return timestamped `Insight[]`; use validated observations                                                              |
 | Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
@@ -26,7 +26,7 @@ The Expo demo runs without credentials. Supply the local API bearer token at run
 - The current result cursor only drives video playback and display markers. It does not perform multimodal synchronization.
 - Heart rate uses bpm; respiratory rate uses breaths/min. These values stay labeled **estimated**.
 - The current summary signal badge conservatively shows the lowest quality found anywhere in the displayed dataset.
-- Demo scores, movements, and insights are synthetic. A future real implementation must define and validate an efficiency target before presenting a genuine score.
+- Demo scores, movements, and insights are synthetic. The movement report estimates path efficiency from the tracked body trajectory. The app has no validated overall climbing technique score.
 - State migrations live in `src/services/localStorage/migrate.ts`; version 2 preserves earlier sessions and adds appearance, Focus mode, and saved drafts.
 - New analysis input is restricted to Bouldering at both the TypeScript and service boundaries.
 - Browser video storage lives in `src/services/media/index.web.ts` (IndexedDB); metadata stays in AsyncStorage.

@@ -16,7 +16,6 @@ import { VideoDropZone } from "../components/VideoDropZone";
 import { WallRouteEditor } from "../components/WallRouteEditor";
 import { useTheme } from "../providers/ThemeProvider";
 import { useApp } from "../providers/AppProvider";
-import { usePremium } from "../hooks/usePremium";
 import { selectVideo } from "../services/media";
 import {
   HandHoldReport,
@@ -40,8 +39,7 @@ import { VideoInput } from "../types";
 export default function HandHoldReview() {
   const { colors, ui } = useTheme();
   const { useDraft } = useLocalSearchParams<{ useDraft?: string }>();
-  const { draft, setDraft, state } = useApp();
-  const premium = usePremium();
+  const { draft } = useApp();
   const [report, setReport] = useState<HandHoldReport | null>(null);
   const [video, setVideo] = useState<VideoInput | null>(() =>
     useDraft === "1" && draft?.video.kind === "local" && draft.video.uri
@@ -200,6 +198,7 @@ export default function HandHoldReview() {
     }
     const controller = new AbortController();
     request.current = controller;
+    setClimbSight(null);
     setRunningClimbSight(true);
     setClimbSightError("");
     try {
@@ -218,23 +217,6 @@ export default function HandHoldReview() {
         setRunningClimbSight(false);
       }
     }
-  };
-
-  const generateDemo = () => {
-    if (!video) return;
-    if (!premium.canAnalyze) {
-      router.push("/paywall");
-      return;
-    }
-    const sameVideo = draft?.video.uri === video.uri ? draft : null;
-    setDraft({
-      routeName: sameVideo?.routeName.trim() || "Untitled climb",
-      grade: sameVideo?.grade.trim() || state.profile.typicalGrade,
-      climbType: "Bouldering",
-      cameraVitals: false,
-      video,
-    });
-    router.push("/processing");
   };
 
   const chooseVideo = async () => {
@@ -328,6 +310,7 @@ export default function HandHoldReview() {
             </View>
           </View>
           <Text style={ui.small}>
+            Analyze movement sends this clip to the analyzer on your computer.
             Height scales distances and speeds. Weight is used for the calorie
             estimate.
           </Text>
@@ -369,14 +352,6 @@ export default function HandHoldReview() {
               loading={preparingFrame}
               disabled={runningClimbSight}
               onPress={() => void prepareVideoReference()}
-            />
-          )}
-          {(climbSight || report) && (
-            <Button
-              label="Generate simulated report"
-              variant="ghost"
-              disabled={runningClimbSight || running}
-              onPress={generateDemo}
             />
           )}
         </Card>

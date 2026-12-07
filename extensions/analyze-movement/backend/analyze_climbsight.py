@@ -10,6 +10,27 @@ import cv2
 import numpy as np
 
 
+def path_efficiency(result):
+    """Apply ClimbSight's start-to-highest / whole-path definition to observed body centres."""
+    xy = result.points["com"][:, :2] / result.calib["climber_height_m"]
+    valid = result.detected & (result.confidence["com"] >= max(0.6, result.config.min_confidence))
+    valid &= np.isfinite(xy).all(axis=1)
+    if valid.sum() < 5 or valid.mean() < 0.9:
+        return None
+    points = xy[valid]
+    times = result.t[valid]
+    gaps = np.diff(times)
+    # Avoid joining separate tracks or measuring single-frame tracking jumps.
+    if max(times[0] - result.t[0], gaps.max(), result.t[-1] - times[-1]) > 0.5 or (gaps <= 0).any():
+        return None
+    steps = np.linalg.norm(np.diff(points, axis=0), axis=1)
+    displacement = np.linalg.norm(points - points[0], axis=1)
+    if (steps / gaps > 3).any() or displacement.max() < 0.1:
+        return None
+    highest = np.argmax(points[:, 1])
+    return float(min(1.0, displacement[highest] / steps.sum()))
+
+
 def movement_details(result):
     from climbsight.skeleton import END_EFFECTORS, JOINT_ANGLES
 
@@ -110,6 +131,7 @@ def analyze(args):
         "sampleFps": result.summary["fps"],
         "poseCoverage": quality["pose_detected_frac"],
         "quality": quality["rating"],
+        "pathEfficiency": path_efficiency(result),
         "warnings": quality["warnings"],
         "moves": moves,
         "details": details,

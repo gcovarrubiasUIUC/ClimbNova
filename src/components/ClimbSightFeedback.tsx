@@ -39,6 +39,17 @@ export function ClimbSightFeedback({
         Tracking quality {report.quality} · pose detected in{" "}
         {Math.round(report.poseCoverage * 100)}% of sampled frames
       </Text>
+      <Text style={ui.heading}>
+        Path efficiency ·{" "}
+        {report.pathEfficiency === null
+          ? "Unavailable"
+          : `${Math.round(report.pathEfficiency * 100)}%`}
+      </Text>
+      <Text style={ui.small}>
+        {report.pathEfficiency === null
+          ? "This clip needs a more continuous body track or more visible movement. Keep the camera steady and your whole body in view."
+          : "Straight-line distance from the start to your highest tracked point divided by the total distance your body travelled in the image. Sideways moves and downclimbing can lower it."}
+      </Text>
       {handContacts !== undefined && (
         <Text style={ui.body}>
           Wall tracking found {handContacts} hand contact intervals. Movement

@@ -15,6 +15,8 @@ export function LineChart({
   onSelect,
   labels,
   yDomain,
+  yDecimals = 0,
+  maxGapSec,
 }: {
   data: ChartPoint[];
   color?: string;
@@ -23,6 +25,8 @@ export function LineChart({
   onSelect?: (t: number) => void;
   labels?: string[];
   yDomain?: [number, number];
+  yDecimals?: number;
+  maxGapSec?: number;
 }) {
   const { colors } = useTheme();
   color = color ?? colors.blue;
@@ -51,7 +55,12 @@ export function LineChart({
     L + ((W - L - R) * Math.min(end, Math.max(0, t))) / end;
   const y = (v: number) => H - B - ((H - T - B) * (v - min)) / (max - min);
   const path = data
-    .map((d, i) => `${i ? "L" : "M"}${x(d.tSec)},${y(d.value)}`)
+    .map((d, i) => {
+      const continuous =
+        i > 0 &&
+        (maxGapSec === undefined || d.tSec - data[i - 1].tSec <= maxGapSec);
+      return `${continuous ? "L" : "M"}${x(d.tSec)},${y(d.value)}`;
+    })
     .join(" ");
   const selected =
     marker === undefined
@@ -91,7 +100,7 @@ export function LineChart({
         ))}
         {[min, max].map((v) => (
           <SvgText key={v} x={0} y={y(v) + 4} fill={colors.muted} fontSize={9}>
-            {Math.round(v)}
+            {v.toFixed(yDecimals)}
           </SvgText>
         ))}
         <Path
@@ -112,16 +121,18 @@ export function LineChart({
             strokeDasharray="3 3"
           />
         )}
-        {selected && (
-          <Circle
-            cx={x(selected.tSec)}
-            cy={y(selected.value)}
-            r={4}
-            fill={color}
-            stroke={colors.bg}
-            strokeWidth={2}
-          />
-        )}
+        {selected &&
+          (maxGapSec === undefined ||
+            Math.abs(selected.tSec - (marker ?? 0)) <= maxGapSec / 2) && (
+            <Circle
+              cx={x(selected.tSec)}
+              cy={y(selected.value)}
+              r={4}
+              fill={color}
+              stroke={colors.bg}
+              strokeWidth={2}
+            />
+          )}
         {[0, end / 2, end].map((t, i) => (
           <SvgText
             key={i}
