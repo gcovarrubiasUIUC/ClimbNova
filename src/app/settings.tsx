@@ -13,7 +13,7 @@ import {
 import { useTheme } from "../providers/ThemeProvider";
 export default function Settings() {
   const { ui } = useTheme();
-  const { state, updateSettings, deleteData, reloadDemo, resetPro } = useApp();
+  const { state, updateSettings, deleteData, reloadDemo } = useApp();
   return (
     <Screen>
       <Header
@@ -56,9 +56,9 @@ export default function Settings() {
         <Text style={ui.body}>
           Selected and recorded videos are copied into this app’s storage.
           Session results, favorites, profile, theme, Focus mode, analysis
-          drafts, and demo Pro status are saved on this device. ClimbNova does
-          not upload them. Uninstalling the app or clearing Expo Go’s data may
-          remove them.
+          drafts, and movement reports are saved on this device. Tapping Analyze
+          movement sends the clip to your computer for processing. Uninstalling
+          the app or clearing Expo Go’s data may remove them.
         </Text>
         <Text style={ui.small}>
           Estimated vitals and AI feedback are synthetic demo data. YouTube
@@ -72,7 +72,7 @@ export default function Settings() {
           onPress={() =>
             Alert.alert(
               "Delete local ClimbNova data?",
-              "Removes saved sessions, copied videos, profile preferences, and demo Pro status. Your original photo-library videos stay in the library.",
+              "Removes saved sessions, copied videos, profile preferences, and movement reports. Your original photo-library videos stay in the library.",
               [
                 { text: "Cancel", style: "cancel" },
                 {
@@ -110,17 +110,7 @@ export default function Settings() {
           )
         }
       />
-      <Button
-        label="Reset demo subscription to Free"
-        variant="secondary"
-        onPress={() => {
-          resetPro();
-          Alert.alert(
-            "Free demo active",
-            "Premium features are now locked. Your monthly analysis count is unchanged.",
-          );
-        }}
-      />
+
       <Button
         label="Replay onboarding"
         variant="secondary"
@@ -144,7 +134,7 @@ export default function Settings() {
         onPress={() =>
           Alert.alert(
             "ClimbNova · frontend prototype",
-            "Built for bouldering exploration. Expo SDK 58. Demo sessions use simulated analysis and purchases.",
+            "Built for bouldering exploration. Expo SDK 58. Demo sessions use simulated analysis.",
           )
         }
       />

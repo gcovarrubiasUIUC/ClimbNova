@@ -19,7 +19,6 @@ export interface Insight {
   title: string;
   body: string;
   tSec: number;
-  premium: boolean;
   kind: "breathing" | "movement" | "heart";
 }
 export interface VideoInput {
@@ -58,13 +57,6 @@ export interface UserProfile {
   typicalGrade: string;
   weeklyGoal: number;
 }
-export interface Subscription {
-  isPro: boolean;
-  plan: "free" | "monthly" | "annual";
-  usageMonth: string;
-  analysesUsed: number;
-  provider: "mock";
-}
 export type ThemePreference = "Light" | "Dark" | "System";
 export interface AppSettings {
   theme: ThemePreference;
@@ -78,7 +70,6 @@ export interface StoredState {
   onboardingComplete: boolean;
   profile: UserProfile;
   sessions: Session[];
-  subscription: Subscription;
   settings: AppSettings;
 }
 export interface FutureSample {

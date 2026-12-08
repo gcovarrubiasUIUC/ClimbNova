@@ -13,7 +13,6 @@ import {
   Icon,
   DemoNotice,
 } from "../components/Primitives";
-import { PremiumGate } from "../components/PremiumGate";
 import { SignalQualityBadge } from "../components/SignalQualityBadge";
 import { LineChart } from "../components/LineChart";
 import { useTheme } from "../providers/ThemeProvider";
@@ -210,12 +209,7 @@ export default function Compare() {
   return (
     <Screen>
       <Header title="Find what changed" subtitle="Session comparison" back />
-      <PremiumGate
-        title="One route. Two perspectives."
-        description="Compare demo movement and estimated vitals across attempts."
-      >
-        <Comparison />
-      </PremiumGate>
+      <Comparison />
     </Screen>
   );
 }

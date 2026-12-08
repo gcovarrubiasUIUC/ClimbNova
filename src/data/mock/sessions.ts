@@ -42,7 +42,6 @@ export function makeInsights(duration: number): Insight[] {
       title: "A moment to reset",
       body: "Demo: your estimated respiratory rate rose before Move 4. Review your pacing into this section; the video signal is noisy during movement.",
       tSec: Math.round((duration * 3.5) / 9),
-      premium: false,
       kind: "breathing",
     },
     {
@@ -50,7 +49,6 @@ export function makeInsights(duration: number): Insight[] {
       title: "Find the next foothold",
       body: "Demo: a 2.1 s hesitation appeared before Move 6. Preview the next foothold and compare another attempt.",
       tSec: Math.round((duration * 5.5) / 9),
-      premium: false,
       kind: "movement",
     },
     {
@@ -58,7 +56,6 @@ export function makeInsights(duration: number): Insight[] {
       title: "Your final push",
       body: "Demo: estimated heart rate rose in the final section. Compare the same route on another day before drawing conclusions about effort.",
       tSec: Math.round(duration * 0.85),
-      premium: true,
       kind: "heart",
     },
   ];
@@ -111,13 +108,6 @@ export function initialState(): StoredState {
       notifications: false,
       theme: "System",
       focusMode: false,
-    },
-    subscription: {
-      isPro: false,
-      plan: "free",
-      usageMonth: new Date().toISOString().slice(0, 7),
-      analysesUsed: 0,
-      provider: "mock",
     },
     sessions: names.map((name, i) =>
       makeSession(

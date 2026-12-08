@@ -8,7 +8,6 @@ export function migrateStoredState(data: unknown): StoredState {
     ![1, 2].includes(saved.version) ||
     !Array.isArray(saved.sessions) ||
     !saved.profile ||
-    !saved.subscription ||
     !saved.settings
   )
     throw new Error("Saved data could not be read.");

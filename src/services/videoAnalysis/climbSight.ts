@@ -32,7 +32,18 @@ export type MovementDetails = {
   jointRanges: Partial<Record<Joint, [number, number]>>;
 };
 
+export type PlacementSuggestion = {
+  limb: Limb;
+  startSec: number;
+  endSec: number;
+  observation: string;
+  suggestion: string;
+};
+
 export type ClimbSightReport = {
+  frames?: number;
+  sampleFps?: number;
+  suggestions: PlacementSuggestion[];
   videoName: string;
   durationSec: number;
   poseCoverage: number;
@@ -181,7 +192,42 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
           : undefined,
     };
   });
+  const cues = value.suggestions === undefined ? [] : value.suggestions;
+  if (!Array.isArray(cues) || cues.length > 4)
+    throw new Error("Movement analysis returned invalid suggestions.");
+  const suggestions = cues.map((cue: unknown): PlacementSuggestion => {
+    if (
+      !isObject(cue) ||
+      !isLimb(cue.limb) ||
+      !isNumber(cue.startSec) ||
+      !isNumber(cue.endSec) ||
+      cue.startSec < 0 ||
+      cue.endSec <= cue.startSec ||
+      cue.endSec > durationSec ||
+      typeof cue.observation !== "string" ||
+      typeof cue.suggestion !== "string"
+    )
+      throw new Error("Invalid placement suggestion.");
+    return {
+      limb: cue.limb,
+      startSec: cue.startSec,
+      endSec: cue.endSec,
+      observation: cue.observation,
+      suggestion: cue.suggestion,
+    };
+  });
   return {
+    suggestions,
+    frames:
+      isNumber(value.frames) &&
+      Number.isInteger(value.frames) &&
+      value.frames > 0
+        ? value.frames
+        : undefined,
+    sampleFps:
+      isNumber(value.sampleFps) && value.sampleFps > 0
+        ? value.sampleFps
+        : undefined,
     videoName: value.videoName,
     durationSec,
     poseCoverage: value.poseCoverage,

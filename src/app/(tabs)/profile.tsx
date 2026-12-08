@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
-import { usePremium } from "../../hooks/usePremium";
 import { ClimbAvailability } from "../../components/FocusControls";
 import {
   Screen,
@@ -18,7 +17,6 @@ import { useTheme } from "../../providers/ThemeProvider";
 export default function Profile() {
   const { colors, ui } = useTheme();
   const { state, updateProfile } = useApp();
-  const { isPro, remaining } = usePremium();
   const profile = state.profile;
   return (
     <Screen>
@@ -50,10 +48,6 @@ export default function Profile() {
             {profile.name.slice(0, 1).toUpperCase() || "C"}
           </Text>
         </View>
-        <Pill
-          text={isPro ? "DEMO PRO MEMBER" : "FREE EXPLORER"}
-          color={isPro ? colors.purple : colors.blue}
-        />
       </View>
       <Field
         label="Name"
@@ -96,23 +90,7 @@ export default function Profile() {
         variant="secondary"
         onPress={() => router.push("/watch-workout")}
       />
-      <Card style={{ borderColor: colors.accentBorder }}>
-        <View style={ui.between}>
-          <Text style={ui.heading}>
-            {isPro ? "ClimbNova Pro" : "ClimbNova Free"}
-          </Text>
-          <Icon name="sparkles-outline" color={colors.purple} />
-        </View>
-        <Text style={ui.body}>
-          {isPro
-            ? "Local demo access. No active paid subscription."
-            : `${remaining} of 3 free demo analyses left this month.`}
-        </Text>
-        <Button
-          label={isPro ? "View demo subscription" : "Explore Pro"}
-          onPress={() => router.push("/paywall")}
-        />
-      </Card>
+
       <Button
         label="Settings & privacy"
         icon="settings-outline"

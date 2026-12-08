@@ -15,7 +15,6 @@ import {
 } from "../../components/Primitives";
 import { LineChart } from "../../components/LineChart";
 import { SignalQualityBadge } from "../../components/SignalQualityBadge";
-import { PremiumGate } from "../../components/PremiumGate";
 import { useTheme } from "../../providers/ThemeProvider";
 import { average, metrics, quality, weeklySessions } from "../../utils/metrics";
 export default function Progress() {
@@ -77,36 +76,27 @@ export default function Progress() {
           labels={labels}
         />
       </Card>
-      <PremiumGate
-        title="Follow your rhythm over time"
-        description="Unlock estimated vitals trends and compare your attempts."
-      >
-        <Card>
-          <Text style={ui.heading}>Avg estimated heart rate</Text>
-          {vitals.length > 0 && (
-            <SignalQualityBadge quality={quality(vitals)} />
-          )}
-          <LineChart
-            data={points((s) => metrics(s).avgHr).filter((p) => p.value > 0)}
-            duration={end}
-            labels={labels}
-          />
-          <Text style={ui.small}>bpm · synthetic demo estimates</Text>
-        </Card>
-        <Card>
-          <Text style={ui.heading}>Avg estimated respiratory rate</Text>
-          {vitals.length > 0 && (
-            <SignalQualityBadge quality={quality(vitals)} />
-          )}
-          <LineChart
-            data={points((s) => metrics(s).avgRr).filter((p) => p.value > 0)}
-            duration={end}
-            labels={labels}
-            color={colors.purple}
-          />
-          <Text style={ui.small}>breaths/min · synthetic demo estimates</Text>
-        </Card>
-      </PremiumGate>
+      <Card>
+        <Text style={ui.heading}>Avg estimated heart rate</Text>
+        {vitals.length > 0 && <SignalQualityBadge quality={quality(vitals)} />}
+        <LineChart
+          data={points((s) => metrics(s).avgHr).filter((p) => p.value > 0)}
+          duration={end}
+          labels={labels}
+        />
+        <Text style={ui.small}>bpm · synthetic demo estimates</Text>
+      </Card>
+      <Card>
+        <Text style={ui.heading}>Avg estimated respiratory rate</Text>
+        {vitals.length > 0 && <SignalQualityBadge quality={quality(vitals)} />}
+        <LineChart
+          data={points((s) => metrics(s).avgRr).filter((p) => p.value > 0)}
+          duration={end}
+          labels={labels}
+          color={colors.purple}
+        />
+        <Text style={ui.small}>breaths/min · synthetic demo estimates</Text>
+      </Card>
       <Card>
         <View style={ui.between}>
           <Text style={ui.heading}>Hardest bouldering grade</Text>

@@ -20,7 +20,8 @@ All implementations are complete source files in this repository.
 - `src/app/_layout.tsx`
 - `src/app/compare.tsx`
 - `src/app/onboarding.tsx`
-- `src/app/paywall.tsx`
+- `src/app/movement/[id].tsx`
+- `src/services/localStorage/movementHistory.ts`
 - `src/app/processing.tsx`
 - `src/app/results/[id].tsx`
 - `src/app/settings.tsx`
@@ -28,8 +29,6 @@ All implementations are complete source files in this repository.
 - `src/components/LineChart.tsx`
 - `src/components/MetricCard.tsx`
 - `src/components/MovementTimeline.tsx`
-- `src/components/PaywallFeatureRow.tsx`
-- `src/components/PremiumGate.tsx`
 - `src/components/Primitives.tsx`
 - `src/components/ProgressStepper.tsx`
 - `src/components/README.md`
@@ -41,7 +40,6 @@ All implementations are complete source files in this repository.
 - `src/config/features.ts`
 - `src/config/theme.ts`
 - `src/data/mock/sessions.ts`
-- `src/hooks/usePremium.ts`
 - `src/providers/AppProvider.tsx`
 - `src/services/README.md`
 - `src/services/cameraVitals/index.ts`
@@ -51,7 +49,6 @@ All implementations are complete source files in this repository.
 - `src/services/poseEstimation/index.ts`
 - `src/services/recommendations/index.ts`
 - `src/services/sessions/index.ts`
-- `src/services/subscription/index.ts`
 - `src/services/supabase/index.ts`
 - `src/services/sync/index.ts`
 - `src/services/videoAnalysis/index.ts`

@@ -16,6 +16,10 @@ import { VideoDropZone } from "../components/VideoDropZone";
 import { WallRouteEditor } from "../components/WallRouteEditor";
 import { useTheme } from "../providers/ThemeProvider";
 import { useApp } from "../providers/AppProvider";
+import {
+  saveClimb,
+  type SavedClimb,
+} from "../services/localStorage/movementHistory";
 import { selectVideo } from "../services/media";
 import {
   HandHoldReport,
@@ -46,6 +50,43 @@ export default function HandHoldReview() {
       ? draft.video
       : null,
   );
+  const [climbName, setClimbName] = useState(
+    (useDraft === "1" && draft?.routeName.trim()) ||
+      video?.name.replace(/\.[^.]+$/, "") ||
+      "",
+  );
+  const [grade, setGrade] = useState(
+    useDraft === "1" ? (draft?.grade ?? "") : "",
+  );
+  const [metadataDirty, setMetadataDirty] = useState(false);
+  const [savedId, setSavedId] = useState("");
+  const [saveError, setSaveError] = useState("");
+  type ReportData = Pick<
+    SavedClimb,
+    "movement" | "holds" | "weightKg" | "route"
+  >;
+  const pendingSave = useRef<ReportData>({});
+  async function persist(selected: VideoInput, name: string, data: ReportData) {
+    pendingSave.current = { ...pendingSave.current, ...data };
+    try {
+      const id = await saveClimb(
+        selected,
+        name,
+        grade,
+        pendingSave.current,
+        metadataDirty,
+      );
+      pendingSave.current = {};
+      setSavedId(id);
+      setMetadataDirty(false);
+      setSaveError("");
+      return id;
+    } catch {
+      setSaveError(
+        "Could not save this analysis on your device. Free some space and retry.",
+      );
+    }
+  }
   const [climbSight, setClimbSight] = useState<ClimbSightReport | null>(null);
   const [climbSightError, setClimbSightError] = useState("");
   const [runningClimbSight, setRunningClimbSight] = useState(false);
@@ -72,11 +113,9 @@ export default function HandHoldReview() {
   const [confirmed, setConfirmed] = useState(false);
   const [reviewedFinish, setReviewedFinish] = useState<number>();
   const request = useRef<AbortController | null>(null);
-  const releaseVideo = useRef<(() => void) | null>(null);
   useEffect(
     () => () => {
       request.current?.abort();
-      releaseVideo.current?.();
     },
     [],
   );
@@ -128,7 +167,15 @@ export default function HandHoldReview() {
           (selectedRoute.kind === "custom"
             ? `H${selectedRoute.finishIndex + 1}`
             : undefined);
-        activateReport({ ...result, finishHoldId });
+        const holds = { ...result, finishHoldId };
+        activateReport(holds);
+        await persist(
+          selected,
+          selected.uri === video?.uri
+            ? climbName
+            : selected.name.replace(/\.[^.]+$/, ""),
+          { holds, route: selectedRoute },
+        );
       }
     } catch (cause) {
       if (!controller.signal.aborted) {
@@ -173,14 +220,13 @@ export default function HandHoldReview() {
     }
   };
 
-  const acceptVideo = (selected: VideoInput, release?: () => void) => {
-    if (request.current) {
-      release?.();
-      return;
-    }
-    releaseVideo.current?.();
-    releaseVideo.current = release ?? null;
+  const acceptVideo = (selected: VideoInput) => {
+    if (request.current) return;
     setVideo(selected);
+    setClimbName(selected.name.replace(/\.[^.]+$/, ""));
+    setSavedId("");
+    setSaveError("");
+    pendingSave.current = {};
     setClimbSight(null);
     setClimbSightError("");
     resetPlayback();
@@ -203,7 +249,10 @@ export default function HandHoldReview() {
     setClimbSightError("");
     try {
       const result = await analyzeClimbSight(video, controller.signal, height);
-      if (!controller.signal.aborted) setClimbSight(result);
+      if (!controller.signal.aborted) {
+        setClimbSight(result);
+        await persist(video, climbName, { movement: result, weightKg });
+      }
     } catch (cause) {
       if (!controller.signal.aborted)
         setClimbSightError(
@@ -289,6 +338,62 @@ export default function HandHoldReview() {
         <Card>
           <Section title="Movement analysis" />
           <Text style={ui.small}>Selected video: {video.name}</Text>
+          <Field
+            label="Climb name"
+            value={climbName}
+            editable={!running && !runningClimbSight}
+            onChange={(v) => {
+              setClimbName(v);
+              setMetadataDirty(true);
+            }}
+            placeholder="Name this climb"
+          />
+          <Field
+            label="Climb grade"
+            value={grade}
+            editable={!running && !runningClimbSight}
+            onChange={(v) => {
+              setGrade(v);
+              setMetadataDirty(true);
+            }}
+            placeholder="Optional"
+            maxLength={12}
+          />
+          {savedId && !saveError && !running && !runningClimbSight && (
+            <>
+              <Text style={ui.small}>Saved on this device in Sessions.</Text>
+              {metadataDirty && (
+                <Button
+                  label="Save climb details"
+                  onPress={() => void persist(video, climbName, {})}
+                />
+              )}
+              <Button
+                label="Move on to movement analysis"
+                onPress={async () => {
+                  const id = metadataDirty
+                    ? await persist(video, climbName, {})
+                    : savedId;
+                  if (id)
+                    router.push({ pathname: "/movement/[id]", params: { id } });
+                }}
+              />
+            </>
+          )}
+          {saveError && (
+            <>
+              <Text accessibilityRole="alert" style={ui.body}>
+                {saveError}
+              </Text>
+              <Button
+                label="Retry saving"
+                disabled={running || runningClimbSight}
+                onPress={() =>
+                  void persist(video, climbName, pendingSave.current)
+                }
+              />
+            </>
+          )}
           <View style={ui.row}>
             <View style={{ flex: 1 }}>
               <Field

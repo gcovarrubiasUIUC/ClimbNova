@@ -320,18 +320,21 @@ export function Field({
   onChange,
   placeholder,
   maxLength = 100,
+  editable = true,
 }: {
   label: string;
   value: string;
   onChange: (s: string) => void;
   placeholder?: string;
   maxLength?: number;
+  editable?: boolean;
 }) {
   const { colors, ui } = useTheme();
   return (
     <View style={{ gap: 8 }}>
       <Text style={ui.small}>{label}</Text>
       <TextInput
+        editable={editable}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}

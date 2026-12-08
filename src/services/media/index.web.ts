@@ -43,9 +43,26 @@ export async function selectVideo(record: boolean): Promise<VideoInput | null> {
   const asset = result.assets[0];
   // The web picker forwards HTMLVideoElement.duration in seconds.
   const durationSec = asset.duration;
-  if (!durationSec || !Number.isFinite(durationSec) || durationSec <= 0 || durationSec > 300)
+  if (
+    !durationSec ||
+    !Number.isFinite(durationSec) ||
+    durationSec <= 0 ||
+    durationSec > 300
+  )
     throw new Error("Choose a readable video up to five minutes.");
   const blob = asset.file || (await (await fetch(asset.uri)).blob());
+  return storeWebVideo(
+    blob,
+    asset.fileName || asset.file?.name || "Local climb.mp4",
+    durationSec,
+  );
+}
+
+export async function storeWebVideo(
+  blob: Blob,
+  name: string,
+  durationSec: number,
+): Promise<VideoInput> {
   const key = `video-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   await mediaStore("readwrite", (store) => store.put(blob, key));
   const uri = URL.createObjectURL(blob);
@@ -54,7 +71,7 @@ export async function selectVideo(record: boolean): Promise<VideoInput | null> {
     kind: "local",
     uri,
     webVideoKey: key,
-    name: asset.fileName || "Local climb",
+    name,
     durationSec,
   };
 }

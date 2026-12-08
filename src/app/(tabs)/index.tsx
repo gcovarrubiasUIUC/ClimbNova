@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
-import { usePremium } from "../../hooks/usePremium";
 import {
   Screen,
   Button,
@@ -15,7 +14,6 @@ import {
 } from "../../components/Primitives";
 import { MetricCard } from "../../components/MetricCard";
 import { SessionCard } from "../../components/SessionCard";
-import { PremiumGate } from "../../components/PremiumGate";
 import { WallArt } from "../../components/WallArt";
 import { useTheme } from "../../providers/ThemeProvider";
 import { average, quality, streak, weeklySessions } from "../../utils/metrics";
@@ -23,7 +21,6 @@ import { FocusToggle } from "../../components/FocusControls";
 export default function Home() {
   const { colors, ui, focusMode } = useTheme();
   const { state, toggleFavorite, storageError } = useApp();
-  const { isPro, remaining } = usePremium();
   const week = weeklySessions(
     state.sessions.filter((s) => s.climbType === "Bouldering"),
   );
@@ -103,9 +100,6 @@ export default function Home() {
             day streak
           </Text>
         </View>
-        <Text style={ui.small}>
-          {isPro ? "Demo Pro active" : `${remaining} / 3 free analyses left`}
-        </Text>
       </View>
       <Section
         title="This week"
@@ -189,19 +183,14 @@ export default function Home() {
         />
       )}
       {!focusMode && (
-        <PremiumGate
-          title="Same route. New perspective."
-          description="Compare two attempts and discover what changed."
-        >
-          <Card>
-            <Text style={ui.heading}>Compare your attempts</Text>
-            <Button
-              label="Open comparison"
-              variant="secondary"
-              onPress={() => router.push("/compare")}
-            />
-          </Card>
-        </PremiumGate>
+        <Card>
+          <Text style={ui.heading}>Compare your attempts</Text>
+          <Button
+            label="Open comparison"
+            variant="secondary"
+            onPress={() => router.push("/compare")}
+          />
+        </Card>
       )}
       <DemoNotice />
     </Screen>

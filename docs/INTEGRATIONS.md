@@ -10,12 +10,10 @@ The Analyze tab uses the local ClimbSight service for recorded and selected clip
 | Pose estimation                   | `src/services/poseEstimation/index.ts`    | Placeholder only; introduce typed landmarks before integration                                                          |
 | Smartwatch heart rate             | `src/services/heartRateWearable/index.ts` | HealthKit live workouts and the optional export API client; see [device setup](apple-watch.md)                                                      |
 | Multimodal synchronization        | `src/services/sync/index.ts`              | Placeholder only; future clock offsets and alignment                                                                    |
-| RevenueCat                        | `src/services/subscription/index.ts`      | Replace mock subscribe/restore with store purchases and verified entitlement updates; convert provider methods to async |
 | Supabase auth/database            | `src/services/supabase/index.ts`          | Disabled placeholder; introduce authentication and row-level security before remote persistence                         |
 | Local persistence                 | `src/services/localStorage/index.ts`      | Versioned state load/save; queued writes prevent older saves overwriting new ones                                       |
 | Native media                      | `src/services/media/index.ts`             | Local picker, recording, file copies, export and sharing; no upload                                                     |
 
-Use `usePremium()` for `isPro`, `canAnalyze`, `remaining`, `subscribe`, and `restore`. Wrap a feature with `<PremiumGate title="Session comparison">...</PremiumGate>` to lock its UI. `features.premium = false` enables all UI features for development; these client flags are not real entitlement security.
 
 The Expo demo runs without credentials. Supply the local API bearer token at runtime when using the heart-rate client. Public mobile bundles cannot safely hold backend or service-role secrets.
 

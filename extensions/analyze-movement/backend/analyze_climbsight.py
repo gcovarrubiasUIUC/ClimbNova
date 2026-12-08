@@ -6,6 +6,8 @@ import math
 from pathlib import Path
 import sys
 
+from movement_coaching import placement_suggestions
+
 import cv2
 import numpy as np
 
@@ -134,6 +136,7 @@ def analyze(args):
         "pathEfficiency": path_efficiency(result),
         "warnings": quality["warnings"],
         "moves": moves,
+        "suggestions": placement_suggestions(result.climb["moves"], result.calib["climber_height_m"], quality["pose_detected_frac"]),
         "details": details,
     }
     args.output.write_text(json.dumps(report, allow_nan=False) + "\n", encoding="utf-8")

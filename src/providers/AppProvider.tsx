@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Alert, AppState } from "react-native";
+import { clearClimbs } from "../services/localStorage/movementHistory";
 import {
   AnalysisInput,
   AppSettings,
@@ -17,10 +17,8 @@ import {
 } from "../types";
 import { sessionSeedService } from "../services/sessions";
 import { localStorageService } from "../services/localStorage";
-import { subscriptionService } from "../services/subscription";
 import { videoAnalysisService } from "../services/videoAnalysis";
 import { deleteLocalVideos } from "../services/media";
-import { features, FREE_ANALYSES_PER_MONTH } from "../config/features";
 interface AppContextValue {
   state: StoredState;
   ready: boolean;
@@ -32,9 +30,6 @@ interface AppContextValue {
   finishOnboarding: (level: ExperienceLevel) => void;
   toggleFavorite: (id: string) => void;
   analyze: (input: AnalysisInput) => Promise<Session>;
-  subscribe: (plan: "monthly" | "annual") => void;
-  restore: () => void;
-  resetPro: () => void;
   deleteData: () => Promise<void>;
   reloadDemo: () => void;
 }
@@ -43,10 +38,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoredState>(() =>
     sessionSeedService.getInitialState(),
   );
-  const stateRef = useRef(state);
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const draft = state.draft;
@@ -60,11 +51,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorageService
       .load()
       .then((saved) => {
-        if (active && saved)
-          setState({
-            ...saved,
-            subscription: subscriptionService.refresh(saved.subscription),
-          });
+        if (active && saved) setState(saved);
       })
       .catch(() => {
         if (active)
@@ -89,16 +76,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ),
       );
   }, [state, ready, storageError]);
-  useEffect(() => {
-    const listener = AppState.addEventListener("change", (status) => {
-      if (status === "active")
-        setState((s) => ({
-          ...s,
-          subscription: subscriptionService.refresh(s.subscription),
-        }));
-    });
-    return () => listener.remove();
-  }, []);
   const value: AppContextValue = {
     state,
     ready,
@@ -124,25 +101,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       })),
     async analyze(input) {
       if (running.current) throw new Error("An analysis is already running.");
-      const sub = subscriptionService.refresh(stateRef.current.subscription);
-      if (
-        features.premium &&
-        !sub.isPro &&
-        sub.analysesUsed >= FREE_ANALYSES_PER_MONTH
-      )
-        throw new Error(
-          "Your three free demo analyses are used for this month.",
-        );
       running.current = true;
       try {
         const session = await videoAnalysisService.analyze(input);
         setState((s) => ({
           ...s,
           sessions: [session, ...s.sessions],
-          subscription: {
-            ...subscriptionService.refresh(s.subscription),
-            analysesUsed: sub.analysesUsed + 1,
-          },
         }));
         setDraft(null);
         return session;
@@ -150,24 +114,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         running.current = false;
       }
     },
-    subscribe: (plan) =>
-      setState((s) => ({
-        ...s,
-        subscription: subscriptionService.subscribe(s.subscription, plan),
-      })),
-    restore: () =>
-      Alert.alert(
-        "Demo purchases",
-        stateRef.current.subscription.isPro
-          ? "Your locally saved demo Pro access is active."
-          : "No local demo purchase found. No store account is connected.",
-      ),
-    resetPro: () =>
-      setState((s) => ({
-        ...s,
-        subscription: { ...s.subscription, isPro: false, plan: "free" },
-      })),
     async deleteData() {
+      await clearClimbs();
       await deleteLocalVideos();
       const empty = sessionSeedService.getInitialState();
       empty.sessions = [];

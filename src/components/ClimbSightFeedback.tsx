@@ -38,6 +38,9 @@ export function ClimbSightFeedback({
       <Text style={ui.small}>
         Tracking quality {report.quality} · pose detected in{" "}
         {Math.round(report.poseCoverage * 100)}% of sampled frames
+        {report.frames && report.sampleFps
+          ? ` (${report.frames} frames at ${report.sampleFps.toFixed(1)} fps)`
+          : ""}
       </Text>
       <Text style={ui.heading}>
         Path efficiency ·{" "}

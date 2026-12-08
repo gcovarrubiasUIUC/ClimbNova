@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import { Insight, SignalQuality } from "../types";
 import { Button, Card, Icon } from "./Primitives";
-import { PremiumGate } from "./PremiumGate";
 import { SignalQualityBadge } from "./SignalQualityBadge";
 import { useTheme } from "../providers/ThemeProvider";
 import { clock } from "../utils/metrics";
@@ -42,14 +41,5 @@ export function InsightCard({
       />
     </Card>
   );
-  return insight.premium ? (
-    <PremiumGate
-      title="Your final push"
-      description="Unlock the complete demo insight for this attempt."
-    >
-      {content}
-    </PremiumGate>
-  ) : (
-    content
-  );
+  return content;
 }

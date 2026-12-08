@@ -1,3 +1,4 @@
+import { storeWebVideo } from "../services/media/index.web";
 import { useState, type DragEvent } from "react";
 import { useTheme } from "../providers/ThemeProvider";
 import type { VideoDropProps } from "./videoDropTypes";
@@ -54,7 +55,9 @@ export function VideoDropZone({ disabled, onVideo, onError }: VideoDropProps) {
       const durationSec = await readDuration(uri);
       if (durationSec > 300)
         throw new Error("Choose a video that is five minutes or shorter.");
-      onVideo({ kind: "local", name: file.name, uri, durationSec }, release);
+      const video = await storeWebVideo(file, file.name, durationSec);
+      release();
+      onVideo(video);
     } catch (cause) {
       release();
       onError(

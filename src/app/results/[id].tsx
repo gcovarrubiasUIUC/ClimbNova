@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
-import { usePremium } from "../../hooks/usePremium";
 import { shareSession, exportSession } from "../../services/media";
 import {
   SegmentedControl,
@@ -30,7 +29,6 @@ export default function Results() {
   const { colors, ui, focusMode } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, toggleFavorite, ready } = useApp();
-  const { isPro } = usePremium();
   const session = state.sessions.find((s) => s.id === id);
   const [cursor, setCursor] = useState(0);
   const [section, setSection] = useState("Overview");
@@ -217,11 +215,7 @@ export default function Results() {
         variant="secondary"
         icon="git-compare-outline"
         onPress={() =>
-          router.push(
-            isPro
-              ? { pathname: "/compare", params: { first: session.id } }
-              : "/paywall",
-          )
+          router.push({ pathname: "/compare", params: { first: session.id } })
         }
       />
       <View style={ui.row}>
@@ -235,14 +229,10 @@ export default function Results() {
         </View>
         <View style={{ flex: 1 }}>
           <Button
-            label={isPro ? "Export JSON" : "Export · Pro"}
+            label="Export JSON"
             variant="secondary"
-            icon={isPro ? "download-outline" : "lock-closed-outline"}
-            onPress={() =>
-              isPro
-                ? void run(() => exportSession(session))
-                : router.push("/paywall")
-            }
+            icon="download-outline"
+            onPress={() => void run(() => exportSession(session))}
           />
         </View>
       </View>

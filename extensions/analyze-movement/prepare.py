@@ -32,7 +32,12 @@ def prepare(repository, revision, output, pose_model):
         for name in (EXTENSION / "shared-ui.txt").read_text(encoding="utf-8").splitlines():
             destination = staged / name
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(EXTENSION.parents[1] / name, destination)
+            current = EXTENSION.parents[1] / name
+            if current.is_file():
+                shutil.copy2(current, destination)
+            else:
+                # A retired screen or service can still exist in an older base.
+                destination.unlink(missing_ok=True)
         shutil.copytree(EXTENSION / "app-overlay", staged, dirs_exist_ok=True)
         backend = staged / "climbing"
         shutil.copytree(EXTENSION / "backend", backend, ignore=shutil.ignore_patterns(".local", ".venv", "__pycache__"))

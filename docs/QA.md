@@ -1,6 +1,10 @@
 # Verification
 
-## Checks completed
+## Movement review
+
+The web workflow was exercised with a real climbing clip: select, name, analyze, open a timestamped placement cue, rename, reload, and reopen from Sessions with further inference blocked. A legacy profile at its old monthly limit completed four consecutive demo analyses and opened comparison. The mobile bundle was exported for iOS.
+
+## Earlier prototype checks
 
 - TypeScript: `npx tsc --noEmit` — passed.
 - Lint: `npx expo lint` — passed.
@@ -30,8 +34,8 @@ The browser checks exercised the frontend and local metadata persistence. They d
 3. Choose a video from the photo library, preview it, and scrub. Run a demo analysis and tap movement rows to seek.
 4. Record a video using the native camera, including microphone permission. Cancel once, then record a short clip.
 5. Deny camera or library access once; verify the app explains how to enable it in Settings.
-6. Favorite a session, edit your name, enable demo Pro, and restart. Verify the local state and selected native video reopen.
-7. Open Share and Pro Export. Confirm the native share sheet appears; cancel without sending to test safely.
+6. Rename a saved climb and restart. Verify the local state and selected native video reopen.
+7. Open Share and Export. Confirm the native share sheet appears; cancel without sending to test safely.
 8. Switch Light / Dark / System, change iPhone appearance, and reopen to confirm the saved preference. Enable Focus mode and try all three Analyze steps and four Results sections.
 9. In Settings, delete local data. Confirm sessions and demo Pro reset and original photo-library videos remain.
 

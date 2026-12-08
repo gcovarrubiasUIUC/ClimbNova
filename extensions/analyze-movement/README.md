@@ -17,6 +17,12 @@ Setup detects a 64-bit Python 3.11 or 3.12 interpreter, installs the analyzer in
 
 Keep the phone and computer on the same trusted Wi-Fi. If the launcher lists multiple network addresses, find the Wi-Fi adapter’s IPv4 address with `ipconfig` and run `npm.cmd run movement:phone -- 192.168.1.50`, substituting that address. Allow Node through Windows Firewall on your private network if prompted. Scan the new QR code with the iPhone Camera, then choose **Analyze → Choose from library → Analyze movement**. Keep the terminal open. The analyzer accepts one video at a time, up to 150 MiB and five minutes. Apple Watch capture requires the separate signed native app.
 
+### Save and review a climb
+
+Enter the climb name and optional grade before starting. A completed run saves the report with the video on this device. **Move on to movement analysis** opens the efficiency, move counts and **What to improve next** section. Each placement cue links to a timestamp. Directions refer to the camera view, and cues require usable limb tracking. When you also analyze marked handholds, the review can identify a matching hand contact at the end of a reach.
+
+Open the middle **Sessions → Saved climbs** tab to search and reopen reports or rename a climb. Reopening a saved report works with the analyzer offline. Rerunning the same selected clip updates its record. Each newly selected video is a separate attempt. Video and report storage is limited by space on the device.
+
 ### Reading the report
 
 The report shows the clip name, estimated hand and foot moves, tracking quality, and a timeline you can tap to check each estimate against the video. Path efficiency compares straight-line displacement from the start to the highest tracked body position with total tracked body travel in the image. For example, a 1.5 m displacement across a 2 m path gives 75%. A traverse, intentional downclimb, or drop after the finish can lower this number. Compare attempts on the same route with similar framing and trim the clip to the climb.

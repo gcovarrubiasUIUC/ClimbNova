@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Alert, Linking, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../../providers/AppProvider";
-import { usePremium } from "../../hooks/usePremium";
 import { selectVideo, youtubeVideo } from "../../services/media";
 import { features } from "../../config/features";
 import { VideoInput } from "../../types";
@@ -26,7 +25,6 @@ import {
 export default function Analyze() {
   const { colors, ui, focusMode } = useTheme();
   const { state, setDraft } = useApp();
-  const premium = usePremium();
   const [video, setVideo] = useState<VideoInput | null>(
     state.draft?.video ?? null,
   );
@@ -92,10 +90,6 @@ export default function Analyze() {
     }
     if (video.kind === "local") {
       router.push({ pathname: "/hand-holds", params: { useDraft: "1" } });
-      return;
-    }
-    if (!premium.canAnalyze) {
-      router.push("/paywall");
       return;
     }
     setDraft({
@@ -296,33 +290,8 @@ export default function Analyze() {
           />
         ) : (
           <>
-            <Text style={ui.small}>
-              {premium.isPro
-                ? "Unlimited demo analyses"
-                : `${premium.remaining} of 3 free analyses remaining this month`}
-            </Text>
-            <View
-              style={{
-                height: 4,
-                backgroundColor: colors.line,
-                borderRadius: 3,
-              }}
-            >
-              <View
-                style={{
-                  height: 4,
-                  backgroundColor: colors.blue,
-                  width: `${premium.isPro ? 100 : Math.min(100, (premium.subscription.analysesUsed / 3) * 100)}%`,
-                  borderRadius: 3,
-                }}
-              />
-            </View>
             <Button
-              label={
-                premium.canAnalyze
-                  ? "Generate simulated report"
-                  : "Explore Pro · limit reached"
-              }
+              label="Generate simulated report"
               icon="sparkles-outline"
               disabled={busy}
               onPress={start}

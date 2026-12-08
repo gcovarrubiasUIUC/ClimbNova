@@ -42,14 +42,13 @@ Regular startup is `npx expo start`. To stop, press **Ctrl+C**. If a network blo
 ## What is included
 
 - Five tabs: Home, Analyze, Sessions, Progress, Profile.
-- Onboarding, simulated Processing, Results, Settings, Paywall, Session Compare, and a missing-route screen.
+- Onboarding, simulated Processing, Results, Settings, Session Compare, and a missing-route screen.
 - Real native video selection/recording and local playback; a mock YouTube preview without download.
 - Shared video timestamps on movement markers and both estimated-vitals charts.
 - Search, climb-type/grade filters, favorites, empty states, goals, badges, and weekly/monthly views.
-- Local persistence for sessions, profile, onboarding, settings, favorites, usage, and demo Pro access.
-- Three free demo analyses per UTC calendar month; seed sessions do not consume the allowance.
-- A mock paywall. **Subscribe activates a local flag only. No payment, real trial, or automatic renewal occurs.**
-- Native share for a demo summary and Pro-gated JSON export. Export excludes local video paths.
+- Local persistence for sessions, profile, onboarding, settings, favorites, and named movement reports.
+- Unlimited analyses. Use **Move on to movement analysis** for timestamped placement suggestions, or reopen the saved report from **Sessions → Saved climbs**.
+- Native share for a demo summary and JSON export. Export excludes local video paths.
 
 Estimated heart and respiratory rate values are synthetic and display signal quality. Demo efficiency scores and demo movement classifications are placeholders, not validated measures of climbing skill or effort.
 
@@ -62,10 +61,10 @@ Estimated heart and respiratory rate values are synthetic and display signal qua
 | `src/app/`                      | Non-tab stack screens and root navigation                           |
 | `src/components/`               | Reusable controls, metric cards, SVG charts, video and premium UI   |
 | `src/config/theme.ts`           | Colors and shared visual styles                                     |
-| `src/config/features.ts`        | Premium and coming-soon feature flags                               |
-| `src/types/index.ts`            | Session, Movement, VitalsSample, Insight, UserProfile, Subscription |
+| `src/config/features.ts`        | Demo and coming-soon feature flags                               |
+| `src/types/index.ts`            | Session, Movement, VitalsSample, Insight, UserProfile |
 | `src/providers/AppProvider.tsx` | App state, hydration, session actions, local saving                 |
-| `src/hooks/usePremium.ts`       | Premium access and free-tier usage                                  |
+| `src/services/localStorage/movementHistory.ts` | Named movement reports and saved video references |
 | `src/services/`                 | Typed service interfaces and implementations                        |
 | `src/data/mock/sessions.ts`     | Synthetic demo fixtures, imported only by services                  |
 | `docs/INTEGRATIONS.md`          | Where future models, sensors, purchases, and cloud services connect |
@@ -88,14 +87,14 @@ Install future packages with `npx expo install package-name` so Expo resolves SD
 
 AsyncStorage holds session metadata and preferences. Native videos are copied to `climbnova-videos` inside app documents, so saved sessions can reopen them. YouTube links are stored as metadata and never downloaded. The prototype limits selected/recorded videos to five minutes. Exported JSON files are written to temporary cache for the share sheet.
 
-**Settings → Delete all local data** removes local sessions, copied videos, profile, settings, and demo subscription state. Original photo-library videos are not deleted. Reinstalling Expo Go or clearing its data can remove this local prototype's data. Browser video copies persist in IndexedDB; iPhone video copies persist in app documents. Clearing browser storage also removes browser copies.
+**Settings → Delete all local data** removes local sessions, copied videos, profile, settings, and movement reports. Original photo-library videos are not deleted. Reinstalling Expo Go or clearing its data can remove this local prototype's data. Browser video copies persist in IndexedDB; iPhone video copies persist in app documents. Clearing browser storage also removes browser copies.
 
-Settings also lets you replay onboarding, restore sample sessions, or reset demo Pro to Free. Restoring sample sessions replaces the visible history; it does not restore original user videos.
+Settings also lets you replay onboarding and restore the demo sessions. Saved movement reports have their own history.
 
 ## Appearance, Focus mode, and supported climbs
 
-Settings includes Light, Dark, and System appearance. System follows device appearance changes. Focus mode is available on Home and Settings: larger text, a simpler Home, a three-step Analyze workflow, and separate Overview / Vitals / Moves / Insights panels on Results. Camera setup has an illustrated guide and icon checklist. These preferences, draft video details, sessions, favorites, profile, and demo subscription are stored locally. No cloud persistence is enabled.
+Settings includes Light, Dark, and System appearance. System follows device appearance changes. Focus mode is available on Home and Settings: larger text, a simpler Home, a three-step Analyze workflow, and separate Overview / Vitals / Moves / Insights panels on Results. Camera setup has an illustrated guide and icon checklist. These preferences, draft video details, sessions, favorites and profile are stored locally. No cloud persistence is enabled.
 
-New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals are simulated. The heart-rate backend accepts watch exports independently of the demo screens. The native watch workflow saves workouts to Apple Health.
+New analyses support **Bouldering only**. Top Rope and Lead are marked Coming soon. Previous rope sessions are preserved in Sessions → Demo sessions → Earlier sessions; new sample sessions and progress/comparison metrics use bouldering. Camera vitals are simulated. The heart-rate backend accepts watch exports independently of the demo screens. The native watch workflow saves workouts to Apple Health.
 
 The version-2 migration retains the existing local storage key and prior session records. `src/services/localStorage/migrate.ts` supplies preference defaults and migrates the profile to bouldering. Native media restoration rebases saved file names against the current documents directory.
