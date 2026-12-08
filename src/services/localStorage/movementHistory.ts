@@ -1,3 +1,4 @@
+import type { PlanSettings } from "../videoAnalysis/heightRoute";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { VideoInput } from "../../types";
 import type { ClimbSightReport } from "../videoAnalysis/climbSight";
@@ -14,6 +15,7 @@ export interface SavedClimb {
   holds?: HandHoldReport;
   route?: AnalysisRoute;
   weightKg?: number;
+  plan?: PlanSettings;
 }
 
 const prefix = "climbnova.movement.v1.";
@@ -46,6 +48,12 @@ export function saveClimb(
     const climb: SavedClimb = {
       ...previous,
       ...data,
+      plan:
+        data.movement &&
+        previous?.movement?.routeStill?.image !==
+          data.movement.routeStill?.image
+          ? undefined
+          : previous?.plan,
       id,
       video: { ...video, uri: undefined },
       name:
@@ -55,6 +63,14 @@ export function saveClimb(
     };
     await AsyncStorage.setItem(prefix + id, JSON.stringify(climb));
     return id;
+  });
+}
+
+export function savePlan(id: string, plan: PlanSettings) {
+  return serialize(async () => {
+    const climb = await readClimb(id);
+    if (!climb) throw Error("Climb unavailable.");
+    await AsyncStorage.setItem(prefix + id, JSON.stringify({ ...climb, plan }));
   });
 }
 

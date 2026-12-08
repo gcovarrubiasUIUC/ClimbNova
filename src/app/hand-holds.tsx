@@ -8,6 +8,7 @@ import {
   Header,
   Screen,
   Section,
+  ToggleRow,
 } from "../components/Primitives";
 import { MovementTimeline } from "../components/MovementTimeline";
 import { ClimbSightFeedback } from "../components/ClimbSightFeedback";
@@ -18,6 +19,7 @@ import { useTheme } from "../providers/ThemeProvider";
 import { useApp } from "../providers/AppProvider";
 import {
   saveClimb,
+  readClimb,
   type SavedClimb,
 } from "../services/localStorage/movementHistory";
 import { selectVideo } from "../services/media";
@@ -90,6 +92,7 @@ export default function HandHoldReview() {
   const [climbSight, setClimbSight] = useState<ClimbSightReport | null>(null);
   const [climbSightError, setClimbSightError] = useState("");
   const [runningClimbSight, setRunningClimbSight] = useState(false);
+  const [multiPerson, setMultiPerson] = useState(false);
   const [heightInput, setHeightInput] = useState("");
   const [weightInput, setWeightInput] = useState("");
   const heightCm = Number(heightInput.trim().replace(",", "."));
@@ -169,13 +172,15 @@ export default function HandHoldReview() {
             : undefined);
         const holds = { ...result, finishHoldId };
         activateReport(holds);
-        await persist(
+        const id = await persist(
           selected,
           selected.uri === video?.uri
             ? climbName
             : selected.name.replace(/\.[^.]+$/, ""),
           { holds, route: selectedRoute },
         );
+        if (id && !controller.signal.aborted)
+          router.push({ pathname: "/movement/[id]", params: { id } });
       }
     } catch (cause) {
       if (!controller.signal.aborted) {
@@ -248,10 +253,29 @@ export default function HandHoldReview() {
     setRunningClimbSight(true);
     setClimbSightError("");
     try {
-      const result = await analyzeClimbSight(video, controller.signal, height);
+      const key = video.localFileName || video.webVideoKey;
+      const prior = key ? (await readClimb(key))?.movement : null;
+      if (controller.signal.aborted) return;
+      const result =
+        prior?.routeStill &&
+        prior.multiPerson === multiPerson &&
+        (prior.details?.heightM ?? null) ===
+          (height === undefined ? null : height / 100)
+          ? prior
+          : await analyzeClimbSight(
+              video,
+              controller.signal,
+              height,
+              multiPerson,
+            );
       if (!controller.signal.aborted) {
         setClimbSight(result);
-        await persist(video, climbName, { movement: result, weightKg });
+        const id = await persist(video, climbName, {
+          movement: result,
+          weightKg,
+        });
+        if (id && !controller.signal.aborted)
+          router.push({ pathname: "/movement/[id]", params: { id } });
       }
     } catch (cause) {
       if (!controller.signal.aborted)
@@ -414,6 +438,13 @@ export default function HandHoldReview() {
               />
             </View>
           </View>
+          <ToggleRow
+            title="Multiple people visible"
+            subtitle="Enable climber selection when other people are in frame. Single-climber tracking is faster."
+            value={multiPerson}
+            onChange={setMultiPerson}
+            disabled={runningClimbSight}
+          />
           <Text style={ui.small}>
             Analyze movement sends this clip to the analyzer on your computer.
             Height scales distances and speeds. Weight is used for the calorie
@@ -424,7 +455,7 @@ export default function HandHoldReview() {
               runningClimbSight
                 ? "Analyzing movements…"
                 : climbSight
-                  ? "Analyze movement again"
+                  ? "Open movement review"
                   : "Analyze movement"
             }
             loading={runningClimbSight}

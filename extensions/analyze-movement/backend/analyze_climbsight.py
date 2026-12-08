@@ -7,30 +7,41 @@ from pathlib import Path
 import sys
 
 from movement_coaching import placement_suggestions
+from route_still import make_route_still
 
 import cv2
 import numpy as np
 
 
-def path_efficiency(result):
-    """Apply ClimbSight's start-to-highest / whole-path definition to observed body centres."""
+def efficiency_metrics(result):
+    """Full-clip score, or the longest continuous scored section with enough travel."""
     xy = result.points["com"][:, :2] / result.calib["climber_height_m"]
-    valid = result.detected & (result.confidence["com"] >= max(0.6, result.config.min_confidence))
-    valid &= np.isfinite(xy).all(axis=1)
-    if valid.sum() < 5 or valid.mean() < 0.9:
-        return None
-    points = xy[valid]
-    times = result.t[valid]
-    gaps = np.diff(times)
-    # Avoid joining separate tracks or measuring single-frame tracking jumps.
-    if max(times[0] - result.t[0], gaps.max(), result.t[-1] - times[-1]) > 0.5 or (gaps <= 0).any():
-        return None
-    steps = np.linalg.norm(np.diff(points, axis=0), axis=1)
-    displacement = np.linalg.norm(points - points[0], axis=1)
-    if (steps / gaps > 3).any() or displacement.max() < 0.1:
-        return None
-    highest = np.argmax(points[:, 1])
-    return float(min(1.0, displacement[highest] / steps.sum()))
+    valid = result.detected & (result.confidence["com"] >= max(.6, result.config.min_confidence))
+    indices = np.flatnonzero(valid & np.isfinite(xy).all(axis=1))
+    if len(indices) < 5:
+        return None, None
+    dt = np.diff(result.t[indices])
+    steps = np.linalg.norm(np.diff(xy[indices], axis=0), axis=1)
+    breaks = np.flatnonzero((dt > .5) | (dt <= 0) | (steps > 3 * dt)) + 1
+    sections = sorted(np.split(indices, breaks), key=lambda ix: result.t[ix[-1]] - result.t[ix[0]], reverse=True)
+    for ix in sections:
+        if len(ix) < 5 or len(ix) < .9 * (ix[-1] - ix[0] + 1):
+            continue
+        pts = xy[ix]
+        distances = np.linalg.norm(pts - pts[0], axis=1)
+        if distances.max() < .1:
+            continue
+        ratio = float(min(1, distances[np.argmax(pts[:, 1])] / np.linalg.norm(np.diff(pts, axis=0), axis=1).sum()))
+        t0, t1 = float(result.t[ix[0]]), float(result.t[ix[-1]])
+        if len(ix) == len(indices) and len(ix) >= .9 * len(xy) and max(t0-result.t[0], result.t[-1]-t1) <= .5:
+            return ratio, None
+        if t1 - t0 >= 2:
+            return None, {"ratio": ratio, "startSec": t0, "endSec": t1}
+    return None, None
+
+
+def path_efficiency(result):
+    return efficiency_metrics(result)[0]
 
 
 def movement_details(result):
@@ -120,11 +131,12 @@ def analyze(args):
     config = Config(
         model=str(args.model.resolve()), stride=max(1, round(info.fps / 15)),
         height_m=args.height_cm / 100 if args.height_cm is not None else None,
-        max_side=960, render_video=False, report=False,
+        num_poses=2 if args.multi_person else 1, max_side=960, render_video=False, report=False,
     )
     result = analyze_video(args.video, config=config, verbose=False)
     quality = result.summary["tracking_quality"]
     moves, details = movement_details(result)
+    efficiency, section = efficiency_metrics(result)
     report = {
         "source": "climbsight",
         "videoName": args.name,
@@ -133,7 +145,10 @@ def analyze(args):
         "sampleFps": result.summary["fps"],
         "poseCoverage": quality["pose_detected_frac"],
         "quality": quality["rating"],
-        "pathEfficiency": path_efficiency(result),
+        "pathEfficiency": efficiency,
+        "efficiencySection": section,
+        "routeStill": make_route_still(args.video, result),
+        "multiPerson": args.multi_person,
         "warnings": quality["warnings"],
         "moves": moves,
         "suggestions": placement_suggestions(result.climb["moves"], result.calib["climber_height_m"], quality["pose_detected_frac"]),
@@ -146,6 +161,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("video", "model", "engine", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--multi-person", action="store_true")
     parser.add_argument("--name", required=True)
     parser.add_argument("--height-cm", type=float)
     try:

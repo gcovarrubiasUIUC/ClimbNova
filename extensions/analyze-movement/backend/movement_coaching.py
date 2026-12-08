@@ -47,6 +47,7 @@ def placement_suggestions(moves, height, pose_coverage):
         candidates.append((quick_adjustment, extra, travel, {
             "limb": move["limb"], "startSec": move["start_s"], "endSec": move["end_s"],
             "observation": observation, "suggestion": advice,
+            "reason": "readjustment" if quick_adjustment else "indirect" if extra >= 1.6 else "placement",
         }))
     # Choose one example per limb, then present them in replay order.
     chosen = {}

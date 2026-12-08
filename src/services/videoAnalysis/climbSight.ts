@@ -1,3 +1,4 @@
+import { parseWallStill, type WallStill } from "./heightRoute";
 const limbLabels = {
   left_hand: "Left hand",
   right_hand: "Right hand",
@@ -33,6 +34,7 @@ export type MovementDetails = {
 };
 
 export type PlacementSuggestion = {
+  reason?: "readjustment" | "indirect" | "placement";
   limb: Limb;
   startSec: number;
   endSec: number;
@@ -41,6 +43,9 @@ export type PlacementSuggestion = {
 };
 
 export type ClimbSightReport = {
+  routeStill?: WallStill;
+  multiPerson?: boolean;
+  efficiencySection?: { ratio: number; startSec: number; endSec: number };
   frames?: number;
   sampleFps?: number;
   suggestions: PlacementSuggestion[];
@@ -212,12 +217,42 @@ export function parseClimbSightReport(value: unknown): ClimbSightReport {
       limb: cue.limb,
       startSec: cue.startSec,
       endSec: cue.endSec,
+      reason:
+        cue.reason === "readjustment" ||
+        cue.reason === "indirect" ||
+        cue.reason === "placement"
+          ? cue.reason
+          : undefined,
       observation: cue.observation,
       suggestion: cue.suggestion,
     };
   });
+  const section = value.efficiencySection;
+  let efficiencySection: ClimbSightReport["efficiencySection"];
+  if (section != null) {
+    if (
+      !isObject(section) ||
+      !isNumber(section.ratio) ||
+      section.ratio < 0 ||
+      section.ratio > 1 ||
+      !isNumber(section.startSec) ||
+      !isNumber(section.endSec) ||
+      section.startSec < 0 ||
+      section.endSec <= section.startSec ||
+      section.endSec > durationSec
+    )
+      throw Error("Invalid efficiency interval.");
+    efficiencySection = {
+      ratio: section.ratio,
+      startSec: section.startSec,
+      endSec: section.endSec,
+    };
+  }
   return {
     suggestions,
+    efficiencySection,
+    routeStill: parseWallStill(value.routeStill),
+    multiPerson: value.multiPerson === true,
     frames:
       isNumber(value.frames) &&
       Number.isInteger(value.frames) &&

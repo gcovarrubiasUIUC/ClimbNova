@@ -47,7 +47,7 @@ Regular startup is `npx expo start`. To stop, press **Ctrl+C**. If a network blo
 - Shared video timestamps on movement markers and both estimated-vitals charts.
 - Search, climb-type/grade filters, favorites, empty states, goals, badges, and weekly/monthly views.
 - Local persistence for sessions, profile, onboarding, settings, favorites, and named movement reports.
-- Unlimited analyses. Use **Move on to movement analysis** for timestamped placement suggestions, or reopen the saved report from **Sessions → Saved climbs**.
+- Unlimited analyses. Movement analysis opens the saved review automatically. See your path efficiency, replay a placement cue, and adjust a numbered route on a still from the climb. Reopen it from **Sessions → Saved climbs**.
 - Native share for a demo summary and JSON export. Export excludes local video paths.
 
 Estimated heart and respiratory rate values are synthetic and display signal quality. Demo efficiency scores and demo movement classifications are placeholders, not validated measures of climbing skill or effort.

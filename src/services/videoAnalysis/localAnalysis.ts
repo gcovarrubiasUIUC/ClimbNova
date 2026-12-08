@@ -15,6 +15,7 @@ async function submit(
   signal: AbortSignal,
   target?: AnalysisTarget,
   heightCm?: number,
+  multiPerson = false,
 ) {
   const address = process.env.EXPO_PUBLIC_CLIMBNOVA_ANALYSIS_URL;
   if (!address) {
@@ -22,7 +23,13 @@ async function submit(
       "On your computer, run npm run movement:phone from the ClimbNova folder, then scan its QR code in Expo Go.",
     );
   }
-  const { url, headers } = analysisRequest(name, address, target, heightCm);
+  const { url, headers } = analysisRequest(
+    name,
+    address,
+    target,
+    heightCm,
+    multiPerson,
+  );
   const task = FileSystem.createUploadTask(url, uri, {
     httpMethod: "POST",
     uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
@@ -76,9 +83,17 @@ export async function analyzeClimbSight(
   video: VideoInput,
   signal: AbortSignal,
   heightCm?: number,
+  multiPerson = false,
 ) {
   if (!video.uri) throw new Error("Choose a local video.");
   return parseClimbSightReport(
-    await submit(video.uri, video.name, signal, "climbsight", heightCm),
+    await submit(
+      video.uri,
+      video.name,
+      signal,
+      "climbsight",
+      heightCm,
+      multiPerson,
+    ),
   );
 }

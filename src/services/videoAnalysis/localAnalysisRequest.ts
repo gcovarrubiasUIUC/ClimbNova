@@ -7,8 +7,10 @@ export function analysisRequest(
   base = "",
   target?: AnalysisTarget,
   heightCm?: number,
+  multiPerson = false,
 ) {
   const query = new URLSearchParams({ name });
+  if (target === "climbsight" && multiPerson) query.set("multiPerson", "1");
   const route = typeof target === "object" ? target : undefined;
   if (target === "video-frame") query.set("from", "video");
   if (target === "climbsight" && heightCm !== undefined)

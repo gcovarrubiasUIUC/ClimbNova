@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from analyze_climbsight import path_efficiency
+from analyze_climbsight import efficiency_metrics, path_efficiency
 
 
 def track(xy):
@@ -35,3 +35,17 @@ class PathEfficiencyTests(unittest.TestCase):
         ascent.detected[:] = True
         ascent.points["com"][10, 0] = 10
         self.assertIsNone(path_efficiency(ascent))
+
+    def test_tracking_gap_only_scores_longest_continuous_section(self):
+        ascent = track(np.column_stack((np.zeros(70), np.arange(70) * .015)))
+        ascent.detected[25:35] = False
+        full, section = efficiency_metrics(ascent)
+        self.assertIsNone(full)
+        self.assertAlmostEqual(section["ratio"], 1)
+        self.assertEqual((section["startSec"], section["endSec"]), (3.5, 6.9))
+
+    def test_short_sections_and_stationary_tracks_remain_unrated(self):
+        movement = track(np.column_stack((np.zeros(30), np.arange(30) * .02)))
+        movement.detected[13:19] = False
+        self.assertEqual(efficiency_metrics(movement), (None, None))
+        self.assertEqual(efficiency_metrics(track(np.zeros((45, 2)))), (None, None))

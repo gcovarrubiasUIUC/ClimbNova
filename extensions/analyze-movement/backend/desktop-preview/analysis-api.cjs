@@ -202,6 +202,7 @@ function createAnalysisApi({ python, modelRoot, analyzerRoot = modelRoot, host, 
         await runAnalyzer(python, [
           paths.climbsight, "--video", input, `--name=${name}`, "--model", paths.pose,
           "--engine", paths.climbsightEngine, "--output", output,
+          ...(url.searchParams.get("multiPerson") === "1" ? ["--multi-person"] : []),
           ...(heightCm === null ? [] : ["--height-cm", heightCm]),
         ], res, temp, 600000, {
           PYTHONPATH: [existsSync(paths.climbsightLibraries) ? paths.climbsightLibraries : null, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter),

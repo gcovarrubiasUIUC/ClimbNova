@@ -19,15 +19,17 @@ Keep the phone and computer on the same trusted Wi-Fi. If the launcher lists mul
 
 ### Save and review a climb
 
-Enter the climb name and optional grade before starting. A completed run saves the report with the video on this device. **Move on to movement analysis** opens the efficiency, move counts and **What to improve next** section. Each placement cue links to a timestamp. Directions refer to the camera view, and cues require usable limb tracking. When you also analyze marked handholds, the review can identify a matching hand contact at the end of a reach.
+Enter the climb name and optional grade before starting. A completed run saves the report with the video on this device. The saved review opens automatically with an efficiency rating, move count and **What to improve next**. Each placement cue links to a timestamp. Directions refer to the camera view, and cues require usable limb tracking. When you also analyze marked handholds, the review can identify a matching hand contact at the end of a reach.
 
 Open the middle **Sessions → Saved climbs** tab to search and reopen reports or rename a climb. Reopening a saved report works with the analyzer offline. Rerunning the same selected clip updates its record. Each newly selected video is a separate attempt. Video and report storage is limited by space on the device.
 
 ### Reading the report
 
+Enter the filmed climber’s height before analysis to calibrate the image. The route still uses the first video frame and highlights a suggested hand sequence and a supporting foothold per reach when available. Use **Adjust height or holds** to compare heights, select a route color or tap the start, finish and missing holds. **Save route plan** keeps those edits locally. This 2D estimate cannot measure grip, wall depth or individual reach. For an older saved report, use **Generate updated movement review** once. Single-climber tracking is the default. Enable the multiple-people option when other people are visible.
+
 The report shows the clip name, estimated hand and foot moves, tracking quality, and a timeline you can tap to check each estimate against the video. Path efficiency compares straight-line displacement from the start to the highest tracked body position with total tracked body travel in the image. For example, a 1.5 m displacement across a 2 m path gives 75%. A traverse, intentional downclimb, or drop after the finish can lower this number. Compare attempts on the same route with similar framing and trim the clip to the climb.
 
-The percentage requires a confidently tracked body centre in at least 90% of sampled frames, gaps of at most half a second, and displacement of at least one tenth of a body height. A position jump faster than three body heights per second also suppresses the estimate. Limb tracking has its own quality warnings. Those are prototype display thresholds. Path efficiency describes the geometry of the clip. Technique and physical effort require independent validation. Home and Progress still summarize demo sessions. The sample climb and YouTube preview can generate explicitly simulated reports.
+A whole-clip rating requires a confidently tracked body centre in at least 90% of sampled frames, gaps of at most half a second, and displacement of at least one tenth of a body height. A position jump faster than three body heights per second splits the track. If a whole-clip rating is unavailable, the review uses the longest qualifying section of at least two seconds and shows its timestamps. With insufficient reliable movement it shows **Unrated**. Limb tracking has its own quality warnings. Those are prototype display thresholds. Path efficiency describes the geometry of the clip. Technique and physical effort require independent validation. Home and Progress still summarize demo sessions. The sample climb and YouTube preview can generate explicitly simulated reports.
 
 ## Run the preview on Windows
 

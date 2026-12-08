@@ -11,6 +11,7 @@ src/app/paywall.tsx
 src/app/results/[id].tsx
 src/app/settings.tsx
 src/components/ClimbSightFeedback.tsx
+src/components/HeightRouteStill.tsx
 src/components/InsightCard.tsx
 src/components/LineChart.tsx
 src/components/MovementAnalysisDetails.tsx
@@ -36,6 +37,7 @@ src/services/media/wallPhoto.ts
 src/services/subscription/index.ts
 src/services/videoAnalysis/climbSight.ts
 src/services/videoAnalysis/handHolds.ts
+src/services/videoAnalysis/heightRoute.ts
 src/services/videoAnalysis/localAnalysis.ts
 src/services/videoAnalysis/localAnalysis.web.ts
 src/services/videoAnalysis/localAnalysisRequest.ts

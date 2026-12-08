@@ -28,6 +28,7 @@ export function ClimbSightFeedback({
     move.limb.endsWith("hand"),
   ).length;
   const visible = expanded ? report.moves : report.moves.slice(0, 10);
+  const efficiency = report.pathEfficiency ?? report.efficiencySection?.ratio;
   const height = report.details?.heightM;
   return (
     <>
@@ -43,15 +44,20 @@ export function ClimbSightFeedback({
           : ""}
       </Text>
       <Text style={ui.heading}>
-        Path efficiency ·{" "}
-        {report.pathEfficiency === null
+        {report.efficiencySection
+          ? "Tracked section efficiency"
+          : "Path efficiency"}{" "}
+        ·{" "}
+        {efficiency == null
           ? "Unavailable"
-          : `${Math.round(report.pathEfficiency * 100)}%`}
+          : `${Math.round(efficiency * 100)}%`}
       </Text>
       <Text style={ui.small}>
-        {report.pathEfficiency === null
+        {efficiency == null
           ? "This clip needs a more continuous body track or more visible movement. Keep the camera steady and your whole body in view."
-          : "Straight-line distance from the start to your highest tracked point divided by the total distance your body travelled in the image. Sideways moves and downclimbing can lower it."}
+          : report.efficiencySection
+            ? `Measured from ${report.efficiencySection.startSec.toFixed(1)} to ${report.efficiencySection.endSec.toFixed(1)} seconds.`
+            : "Straight-line distance from the start to your highest tracked point divided by the total distance your body travelled in the image. Sideways moves and downclimbing can lower it."}
       </Text>
       {handContacts !== undefined && (
         <Text style={ui.body}>
